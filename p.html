@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>PYRO-AI — Dashboard Pirolisis Kotoran Ayam</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --eco:#b45309;--eco2:#d97706;--eco3:#241708;
+  --mint:#fcd34d;--mintd:#d97706;
+  --rose:#e11d48;--roseb:#fff1f2;--roseb2:#fda4af;
+  --amber:#d97706;--amberb:#fffbeb;--amberb2:#fcd34d;
+  --blue:#2563eb;--blueb:#eff6ff;
+  --purple:#7c3aed;--ok:#fff7ed;--okb:#fed7aa;
+  --bg:#f2efec;--sf:#fff;--bd:#e6e1da;--bd2:#f4f1ec;
+  --tx:#241708;--txm:#7a6d5f;--txs:#a89a89;
+  --fw:272px;--fh:62px;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'Plus Jakarta Sans',sans-serif;
+  --sh:0 1px 3px rgba(0,0,0,.06);--sh2:0 4px 16px rgba(0,0,0,.1);--r:12px
+}
+[data-theme=dark]{--bg:#12100d;--sf:#1c1712;--bd:#2c251c;--bd2:#231d16;--tx:#f3ece3;--txm:#a3937f;--txs:#5c5142;--ok:#241a0c;--okb:#4a3216;--blueb:#0d1b3e;--roseb:#2d0a11;--amberb:#2d1f00}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--tx)}
+body{display:grid;grid-template-columns:var(--fw) 1fr;grid-template-rows:var(--fh) 1fr;overflow:hidden}
+/* SIDEBAR */
+#sb{grid-row:1/3;grid-column:1;background:var(--eco3);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;box-shadow:2px 0 16px rgba(0,0,0,.2);z-index:200;transition:transform .3s}
+#sb::-webkit-scrollbar{width:3px}#sb::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.sbb{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sblo{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.sbic{width:40px;height:40px;background:linear-gradient(135deg,var(--eco2),#f0973d);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.sbnm{font-size:16px;font-weight:800;color:#fff;letter-spacing:-.4px;line-height:1.1}
+.sbvr{font-size:8px;color:var(--mint);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+.sbau{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:9px 11px;margin-bottom:10px}
+.sbau p{font-size:10px;color:rgba(255,255,255,.4);line-height:1.65}
+.sbau strong{color:var(--mint);font-weight:600}
+.sblv{display:flex;align-items:center;gap:6px;padding:6px 10px;background:rgba(217,119,6,.1);border-radius:8px;border:1px solid rgba(217,119,6,.22)}
+.sblv-dot{width:6px;height:6px;background:#f0973d;border-radius:50%;animation:pu 1.5s infinite;flex-shrink:0}
+@keyframes pu{0%,100%{box-shadow:0 0 0 0 rgba(240,151,61,.5)}50%{box-shadow:0 0 0 5px rgba(240,151,61,0)}}
+.sblv span{font-size:9.5px;color:rgba(255,255,255,.45)}.sblv strong{font-family:var(--mono);font-size:9.5px;color:var(--mint)}
+.sbsc{padding:14px 16px 3px;font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.22)}
+.nav{display:flex;align-items:center;gap:9px;padding:9px 12px;margin:1px 8px;border-radius:9px;cursor:pointer;color:rgba(255,255,255,.48);font-size:12.5px;font-weight:500;transition:all .15s;user-select:none;position:relative}
+.nav:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
+.nav.on{background:linear-gradient(90deg,var(--eco2),rgba(217,119,6,.5));color:#fff;font-weight:700}
+.nav.on::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--mint);border-radius:0 3px 3px 0;margin-left:-8px}
+.nav i{width:15px;text-align:center;font-size:13px;flex-shrink:0}
+.nb{margin-left:auto;background:var(--rose);color:#fff;font-size:8px;font-weight:700;padding:1px 5px;border-radius:20px;min-width:16px;text-align:center}
+.sbft{margin-top:auto;padding:12px 16px;border-top:1px solid rgba(255,255,255,.06)}
+.sbft p{font-size:9px;color:rgba(255,255,255,.18);line-height:1.6}
+.sbcls{display:none;position:absolute;top:14px;right:14px;background:rgba(255,255,255,.1);border:none;color:#fff;width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:14px;align-items:center;justify-content:center}
+/* TOPBAR */
+#tb{grid-row:1;grid-column:2;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 18px;gap:8px;box-shadow:var(--sh);z-index:100}
+.tbt{flex:1;min-width:0}.tbt h2{font-size:13.5px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbt p{font-size:9.5px;color:var(--txm);margin-top:1px}
+.pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;flex-shrink:0;white-space:nowrap}
+.peco{background:var(--ok);border:1px solid var(--okb);color:var(--eco)}.pgr{background:var(--ok);border:1px solid var(--okb);color:var(--mintd)}.prs{background:var(--roseb);border:1px solid var(--roseb2);color:var(--rose)}.pamb{background:var(--amberb);border:1px solid var(--amberb2);color:var(--amber)}
+.pdot{width:6px;height:6px;background:#f0973d;border-radius:50%;animation:pu 1.5s infinite}
+.pbtr{width:80px;height:4px;background:rgba(180,83,9,.15);border-radius:9px;overflow:hidden}.pbfl{height:100%;background:var(--eco);border-radius:9px;width:62%}
+.clk{font-family:var(--mono);font-size:11px;color:var(--txm);font-weight:600;flex-shrink:0}
+.tbb{width:32px;height:32px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--txm);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s;flex-shrink:0}
+.tbb:hover{background:var(--bd2);color:var(--tx)}.mbtn{display:none}
+/* MAIN */
+#main{grid-row:2;grid-column:2;overflow-y:auto;overflow-x:hidden;padding:18px 20px 40px}
+#main::-webkit-scrollbar{width:4px}#main::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+.pg{display:none}.pg.on{display:block}
+.ph{margin-bottom:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ph-l h1{font-size:17px;font-weight:800;color:var(--eco3);display:flex;align-items:center;gap:8px}
+[data-theme=dark] .ph-l h1{color:var(--mint)}
+.ph-l h1 i{font-size:15px;color:var(--eco)}.ph-l p{font-size:11px;color:var(--txm);margin-top:3px}
+.ph-r{display:flex;align-items:center;gap:7px;flex-shrink:0;flex-wrap:wrap}
+/* GRID */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.g13{display:grid;grid-template-columns:1fr 2.2fr;gap:14px;margin-bottom:14px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.mb{margin-bottom:14px}.sp2{grid-column:span 2}.sp3{grid-column:span 3}
+/* CARD */
+.c{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:15px;box-shadow:var(--sh);transition:border-color .25s,background .25s}
+.c.cdanger{background:var(--roseb);border-color:var(--roseb2)}.c.cwarn{background:var(--amberb);border-color:var(--amberb2)}.c.cok{background:var(--ok);border-color:var(--okb)}
+.ct{font-size:11.5px;font-weight:700;color:var(--tx);margin-bottom:11px;display:flex;align-items:center;gap:7px}.ct i{color:var(--eco);font-size:12px}.ct-r{margin-left:auto;font-size:10px;font-weight:500;color:var(--txm)}
+.mc{display:flex;flex-direction:column}
+.mic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:9px}
+.mg{background:#fef0dc;color:var(--eco)}.mb2{background:#dbeafe;color:var(--blue)}.ma{background:#fef3c7;color:#b45309}.mr{background:#ffe4e6;color:#be123c}.mp{background:#f5f3ff;color:var(--purple)}.mt2{background:#e0f2fe;color:#0369a1}.mog{background:#fff7ed;color:#c2410c}
+[data-theme=dark] .mg{background:#2d1f0c;color:var(--mint)}[data-theme=dark] .mb2{background:#0d1b3e;color:#60a5fa}[data-theme=dark] .ma{background:#2d1f00;color:#fbbf24}[data-theme=dark] .mr{background:#2d0a11;color:#f87171}[data-theme=dark] .mp{background:#1e1040;color:#a78bfa}
+.mlb{font-size:9.5px;font-weight:600;color:var(--txm);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.mv{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--tx);line-height:1.1}.mv span{font-size:11px;font-weight:400;color:var(--txm)}
+.mst{font-size:10px;font-weight:600;display:flex;align-items:center;gap:3px;margin-top:4px}
+.ok{color:var(--mintd)}.warn{color:var(--amber)}.bad{color:var(--rose)}.neu{color:var(--txm)}
+/* CHART */
+.cw{position:relative}.xl{height:280px}.lg{height:240px}.md{height:200px}.sm{height:155px}.xs{height:110px}
+/* FLOW */
+.flow{display:flex;align-items:center;justify-content:space-between;padding:10px 0 14px}
+.fn{display:flex;flex-direction:column;align-items:center;gap:5px}
+.fc{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2.5px solid;transition:all .3s}
+.fc-g{background:#fef0dc;border-color:var(--eco);color:var(--eco)}.fc-a{background:#e0f2fe;border-color:#0891b2;color:#0891b2}.fc-b{background:#fef3c7;border-color:var(--amber);color:var(--amber)}.fc-r{background:#fff1f2;border-color:var(--rose);color:var(--rose);animation:jolt .3s infinite}
+@keyframes jolt{0%,100%{transform:translateX(0)}50%{transform:translateX(-2px)}}
+.fl{font-size:10px;font-weight:700;color:var(--tx)}.fs{font-size:9px;color:var(--txm)}
+.fa{flex:1;display:flex;align-items:center;padding:0 3px;max-width:46px}
+.fal{height:2px;flex:1;background:linear-gradient(90deg,var(--eco),var(--mint));border-radius:2px;position:relative;overflow:hidden}
+.fal::after{content:'';position:absolute;top:0;left:-60%;width:50%;height:100%;background:rgba(255,255,255,.6);animation:flo 1.5s linear infinite}
+@keyframes flo{to{left:110%}}
+.fah{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid var(--mint)}
+/* CONSOLE */
+.con{background:#150e08;border-radius:9px;padding:11px 12px;overflow-y:auto;font-family:var(--mono);font-size:10px;line-height:1.75}
+.con::-webkit-scrollbar{width:3px}.con::-webkit-scrollbar-thumb{background:#3a2c1c;border-radius:2px}
+.ll{margin-bottom:1px}.ll.ok{color:#fbbf24}.ll.warn{color:#fbbf24}.ll.bad{color:#f87171}.ll.info{color:#60a5fa}.ll.sys{color:#a3937f}.lt{color:#5c4a34;margin-right:6px}
+/* 3D REAKTOR */
+.dg3d-wrap{display:flex;flex-direction:column;align-items:center}
+.dg3d-cap{width:150px;height:14px;background:linear-gradient(135deg,#a3937f,#7a6d5f);border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:center;font-size:7.5px;color:#fff;font-weight:700;letter-spacing:1.5px}
+.dg3d-scene{width:150px;height:295px;perspective:600px;overflow:hidden}
+.dg3d-body{width:100%;height:100%;border:2px solid rgba(122,109,95,.6);border-top:none;border-radius:0 0 50px 50px;position:relative;transform-style:preserve-3d;animation:dg3d 7s ease-in-out infinite;background:rgba(0,0,0,.02);overflow:hidden}
+@keyframes dg3d{0%,100%{transform:rotateY(-14deg) rotateX(2deg)}50%{transform:rotateY(14deg) rotateX(-2deg)}}
+.dg3d-shine{position:absolute;top:0;left:10%;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);pointer-events:none}
+.dlay{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;letter-spacing:.3px}
+.dgas{top:0;height:25%;background:linear-gradient(180deg,rgba(253,224,71,.6),rgba(253,224,71,.2));color:#78350f;border-bottom:1px dashed rgba(122,109,95,.3)}
+.dliq{top:25%;height:50%;background:linear-gradient(180deg,rgba(217,119,6,.38),rgba(180,83,9,.22));color:#78350f;border-bottom:1px dashed rgba(122,109,95,.3)}
+.dsol{bottom:0;height:25%;background:linear-gradient(180deg,rgba(69,39,19,.65),rgba(36,23,8,.9));color:#fde68a}
+.bubble{position:absolute;background:rgba(252,211,77,.55);border-radius:50%;pointer-events:none;animation:brise linear infinite}
+@keyframes brise{0%{transform:translateY(0) translateX(0);opacity:.7}100%{transform:translateY(-280px) translateX(var(--bx));opacity:0}}
+/* DARK CARD */
+.dk{background:linear-gradient(135deg,var(--eco3),#3a2410);border-radius:11px;padding:14px;color:#fff}
+.dk-l{font-size:8.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mint);margin-bottom:5px}
+.dk-s{font-size:16px;font-weight:800;margin-bottom:3px;line-height:1.2}.dk-d{font-size:10px;color:rgba(255,255,255,.55);line-height:1.45}
+/* PROGRESS */
+.pb{margin-bottom:12px}.pb-row{display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:5px;align-items:center}
+.pbt{height:16px;background:var(--bd);border-radius:5px;overflow:hidden}
+.pbf{height:100%;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:8.5px;font-weight:700;color:#fff;transition:width .5s}
+.pf-g{background:linear-gradient(90deg,#b45309,#f0973d)}.pf-r{background:linear-gradient(90deg,#dc2626,#f87171)}.pf-ok{background:linear-gradient(90deg,#b45309,#fbbf24)}.pf-w{background:linear-gradient(90deg,#d97706,#fbbf24)}.pf-bad{background:linear-gradient(90deg,#dc2626,#f87171)}.pf-b{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+/* DP */
+.dp-big{text-align:center;padding:12px 0 10px}
+.dp-n{font-family:var(--mono);font-size:60px;font-weight:700;line-height:1;transition:color .3s}
+.dp-ok{color:var(--eco)}.dp-warn{color:var(--amber)}.dp-bad{color:var(--rose)}.dp-u{font-size:15px;color:var(--txm)}
+.dp-b{display:inline-block;padding:3px 11px;border-radius:20px;font-size:10.5px;font-weight:700;margin-top:5px}
+.dpb-ok{background:#fef0dc;color:#7c3e0a}.dpb-warn{background:#fef3c7;color:#92400e}.dpb-bad{background:#ffe4e6;color:#9f1239}
+/* GAUGE */
+.gdc{position:relative;display:flex;align-items:center;justify-content:center}.gdt{position:absolute;text-align:center;pointer-events:none}
+.gdt-v{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--eco3);line-height:1}
+[data-theme=dark] .gdt-v{color:var(--mint)}.gdt-l{font-size:9.5px;color:var(--txm);font-weight:600}
+/* RT */
+.rt{background:linear-gradient(135deg,var(--eco3),#3a2410,#5c3416);border-radius:11px;padding:16px;color:#fff;text-align:center;position:relative;overflow:hidden}
+.rt::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:rgba(252,211,77,.06);border-radius:50%}
+.rt-l{font-size:8.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--mint);margin-bottom:6px}
+.rt-v{font-family:var(--mono);font-size:40px;font-weight:700;letter-spacing:2px;line-height:1}.rt-s{font-size:10px;color:rgba(255,255,255,.5);margin-top:5px}
+/* STAT BOX */
+.sbs{display:grid;gap:8px;margin-top:10px}.sb2{grid-template-columns:1fr 1fr}.sb3{grid-template-columns:repeat(3,1fr)}.sb4{grid-template-columns:repeat(4,1fr)}
+.sbx{text-align:center;padding:9px 6px;background:var(--bd2);border-radius:9px;border:1px solid var(--bd)}
+.sbx-v{font-family:var(--mono);font-size:17px;font-weight:700;line-height:1}.sbx-l{font-size:9px;color:var(--txm);font-weight:600;margin-top:3px;line-height:1.3}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl thead th{background:var(--bd2);padding:8px 11px;text-align:left;font-size:9.5px;font-weight:700;color:var(--txm);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--bd);white-space:nowrap}
+.tbl tbody td{padding:9px 11px;border-bottom:1px solid var(--bd2);vertical-align:middle;color:var(--tx)}
+.tbl tbody tr:last-child td{border-bottom:none}.tbl tbody tr:hover td{background:var(--bd2)}
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:9.5px;font-weight:700}
+.bg-g{background:#fef0dc;color:#7c3e0a}.bg-a{background:#fef3c7;color:#92400e}.bg-r{background:#ffe4e6;color:#9f1239}.bg-b{background:#dbeafe;color:#1e40af}
+/* SETTINGS */
+.sr{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd2)}.sr:last-child{border-bottom:none}
+.sr-i{flex:1;min-width:0}.sr-n{font-size:12px;font-weight:600;color:var(--tx)}.sr-d{font-size:10px;color:var(--txm);margin-top:1px}
+.sr-inp{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:14px}
+.si{width:80px;padding:6px 9px;border:1.5px solid var(--bd);border-radius:8px;font-size:12px;font-weight:600;font-family:var(--mono);color:var(--tx);background:var(--bd2);text-align:center;outline:none}
+.si:focus{border-color:var(--eco);background:var(--sf)}.su{font-size:10px;color:var(--txm);font-weight:600}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:var(--sans);transition:all .15s}
+.btn-p{background:var(--eco);color:#fff}.btn-p:hover{background:var(--eco2)}.btn-o{background:transparent;border:1.5px solid var(--bd);color:var(--tx)}.btn-o:hover{background:var(--bd2)}.btn-b{background:var(--blue);color:#fff}.btn-b:hover{opacity:.9}.btn-r{background:var(--rose);color:#fff}.btn-sm{padding:5px 11px;font-size:11px}
+/* HEATMAP */
+.hm-grid{display:grid;grid-template-columns:repeat(21,1fr);gap:3px;margin-top:6px}
+.hm-cell{height:26px;border-radius:4px;cursor:default;transition:transform .15s;display:flex;align-items:center;justify-content:center;font-size:7.5px;font-weight:700}
+.hm-cell:hover{transform:scaleY(1.2);z-index:5}
+/* ECONOMY */
+.eco-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd2);font-size:11.5px;color:var(--tx)}.eco-row:last-child{border-bottom:none}.eco-row .lbl{color:var(--txm)}
+/* TIMELINE */
+.tl{position:relative;padding-left:24px}.tl::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--eco),rgba(180,83,9,.1))}
+.tl-item{position:relative;padding-bottom:14px}.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-21px;top:3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--eco);background:var(--sf)}
+.tl-dot.done{background:var(--eco)}.tl-dot.active{background:var(--mint);border-color:var(--mintd);animation:pu 1.5s infinite}.tl-dot.future{border-color:var(--bd);background:var(--bd2)}
+.tl-h{font-size:11.5px;font-weight:700;color:var(--tx)}.tl-s{font-size:10px;color:var(--txm);margin-top:1px}
+/* SENSOR */
+.sg-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.sg-item{background:var(--bd2);border:1px solid var(--bd);border-radius:9px;padding:9px;display:flex;align-items:center;gap:8px}
+.sg-ico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.sg-nm{font-size:10.5px;font-weight:700;color:var(--tx)}.sg-vl{font-family:var(--mono);font-size:13px;font-weight:700;line-height:1.1}.sg-st{font-size:9px;font-weight:600;margin-top:1px}
+/* KPI BAR */
+.kpi-bar{display:flex;background:var(--sf);border:1px solid var(--bd);border-radius:11px;overflow:hidden;margin-bottom:14px;box-shadow:var(--sh)}
+.kpi-item{flex:1;padding:10px 12px;border-right:1px solid var(--bd2);display:flex;align-items:center;gap:8px}.kpi-item:last-child{border-right:none}
+.kpi-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}.k-l{font-size:9px;color:var(--txm);font-weight:600;text-transform:uppercase;letter-spacing:.4px}.k-v{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--tx);line-height:1.1}
+/* NDC-style banner */
+.ndc{background:linear-gradient(135deg,var(--eco3),#5c3416);border-radius:var(--r);padding:16px 18px;color:#fff;position:relative;overflow:hidden;margin-bottom:14px}
+.ndc::after{content:'AI';position:absolute;right:-6px;top:50%;transform:translateY(-50%);font-size:80px;font-weight:900;color:rgba(255,255,255,.04);font-family:var(--mono);pointer-events:none}
+.ndc-l{font-size:8.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mint);margin-bottom:5px}
+.ndc-v{font-size:32px;font-weight:800;font-family:var(--mono);color:var(--mint);line-height:1;margin-bottom:4px}.ndc-d{font-size:10.5px;color:rgba(255,255,255,.6);line-height:1.5}
+.sdg-row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}.sdg{width:36px;height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+/* MISC */
+.tscroll{overflow-x:auto}.tscroll::-webkit-scrollbar{height:4px}.tscroll::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:11px}.igrid>div span{color:var(--txm);display:block;font-size:9.5px;margin-bottom:1px}
+#toast{position:fixed;bottom:18px;right:18px;background:var(--eco3);color:#fff;padding:11px 16px;border-radius:10px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:var(--sh2);opacity:0;transform:translateY(14px);transition:all .3s;z-index:9999;pointer-events:none;max-width:380px}
+#toast.show{opacity:1;transform:translateY(0)}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
+#overlay.on{display:block}
+/* RESPONSIVE */
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.kpi-bar{flex-wrap:wrap}}
+@media(max-width:900px){:root{--fw:0px;--fh:56px}body{grid-template-columns:1fr;grid-template-rows:var(--fh) 1fr}#sb{position:fixed;left:0;top:0;bottom:0;width:272px;transform:translateX(-100%);z-index:300}#sb.open{transform:translateX(0)}#tb{grid-column:1}#main{grid-column:1;padding:14px}.mbtn{display:flex!important}.sbcls{display:flex!important}.g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}.g13{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.sp2,.sp3{grid-column:span 1}}
+@media(max-width:600px){:root{--fh:52px}#main{padding:10px}.g2,.g3,.g4{grid-template-columns:1fr}.kpi-bar{display:grid;grid-template-columns:1fr 1fr}.kpi-item{border-right:none;border-bottom:1px solid var(--bd2)}.g13{grid-template-columns:1fr}.mv{font-size:19px}.dp-n{font-size:46px}.rt-v{font-size:32px}.ph-l h1{font-size:15px}.hm-grid{grid-template-columns:repeat(7,1fr)}.pill:not(.pmk){display:none}.clk{display:none}}
+</style>
+</head>
+<body>
+<div id="overlay" onclick="closeSB()"></div>
+<aside id="sb">
+  <button class="sbcls" onclick="closeSB()"><i class="fa-solid fa-xmark"></i></button>
+  <div class="sbb">
+    <div class="sblo"><div class="sbic"><i class="fa-solid fa-fire-flame-curved"></i></div><div><div class="sbnm">PYRO-AI</div><div class="sbvr"><span data-i18n="sb_tagline">Pyrolysis Dashboard</span></div></div></div>
+    <div class="sbau"><p><strong>Farid Nadir Amrulloh &amp; Muhamad Daffa Amrulloh</strong><br>STT Wastukancana &amp; Politeknik Bhakti Asih - Purwakarta<br><em style="font-size:9.5px"><span data-i18n="sb_comp">KOMADIKSI Festival 2026 &middot; Lampiran Esai</span></em></p></div>
+    <div class="sblv"><div class="sblv-dot"></div><span><span data-i18n="sb_oil_lbl">Bio-oil hari ini:&nbsp;</span></span><strong id="sb-oil">0.0 L</strong></div>
+  </div>
+  <div class="sbsc"><span data-i18n="sc_monitor">Monitoring Sistem</span></div>
+  <div class="nav on" onclick="go('dash',this)"><i class="fa-solid fa-gauge-high"></i> <span data-i18n="nav_dash">Dashboard Utama</span></div>
+  <div class="nav" onclick="go('u1',this)"><i class="fa-solid fa-flask"></i> <span data-i18n="nav_u1">Reaktor Pirolisis (1)</span></div>
+  <div class="nav" onclick="go('u2',this)"><i class="fa-solid fa-wind"></i> <span data-i18n="nav_u2">Kondensor (2)</span></div>
+  <div class="nav" onclick="go('u3',this)"><i class="fa-solid fa-gas-pump"></i> <span data-i18n="nav_u3">Storage &amp; Blending (3)</span></div>
+  <div class="sbsc"><span data-i18n="sc_analysis">Analisis</span></div>
+  <div class="nav" onclick="go('sensor',this)"><i class="fa-solid fa-microchip"></i> <span data-i18n="nav_sensor">Status Sensor IoT</span></div>
+  <div class="sbsc"><span data-i18n="sc_mgmt">Manajemen</span></div>
+  <div class="nav" onclick="go('produk',this)"><i class="fa-solid fa-recycle"></i> <span data-i18n="nav_produk">Produk Turunan</span></div>
+  <div class="nav" onclick="go('log',this)"><i class="fa-solid fa-file-lines"></i> <span data-i18n="nav_log">Riwayat &amp; Laporan</span> <span class="nb" id="nb">0</span></div>
+  <div class="sbsc"><span data-i18n="sc_settings">Pengaturan</span></div>
+  <div class="nav" onclick="go('cfg',this)"><i class="fa-solid fa-sliders"></i> <span data-i18n="nav_cfg">Pengaturan Threshold</span></div>
+  <div class="sbft"><p><span data-i18n="sb_footer">PYRO-AI &middot; Kotoran Ayam &middot; IoT + AI<br>by Farid Nadir A. &middot; STT Wastukancana<br>Purwakarta, Jawa Barat 2026</span></p></div>
+</aside>
+
+<header id="tb">
+  <button class="tbb mbtn" onclick="openSB()" style="display:none"><i class="fa-solid fa-bars"></i></button>
+  <div class="tbt"><h2 id="ptitle"><span data-i18n="h1_dash">Dashboard Utama PYRO-AI</span></h2><p><span data-i18n="tb_sub">Monitoring Real-Time IoT &middot; Pirolisis Kotoran Ayam &middot; AI Predictive Threshold</span></p></div>
+  <div class="pill peco pmk" style="gap:7px"><i class="fa-solid fa-fire" style="font-size:9px"></i><strong style="margin:0 2px" id="pill-batch">B-014</strong> batch<div style="display:flex;align-items:center;gap:5px;margin-left:4px"><div class="pbtr"><div class="pbfl" id="pbfl"></div></div></div><span style="font-size:9px;color:var(--txm)" id="pill-pct">62%</span></div>
+  <div class="pill pgr pmk"><div class="pdot"></div><span data-i18n="tb_ai">AI Online</span></div>
+  <div class="pill prs" id="alert-pill" style="display:none"><i class="fa-solid fa-triangle-exclamation"></i><span id="apill">0</span></div>
+  <div class="clk" id="clk">--:--:--</div>
+  <button class="tbb" onclick="toggleLang()" title="Ganti Bahasa / Switch Language" style="font-size:10px;font-weight:800;font-family:var(--mono)"><span id="langLabel">ID</span></button>
+  <button class="tbb" onclick="toggleDark()" title="Dark Mode"><i id="dark-icon" class="fa-solid fa-moon"></i></button>
+</header>
+
+<main id="main">
+
+<!-- DASHBOARD UTAMA -->
+<div id="pg-dash" class="pg on">
+  <div class="ph"><div class="ph-l"><h1><i class="fa-solid fa-gauge-high"></i> Dashboard Utama PYRO-AI</h1><p><span data-i18n="p_dash">Monitoring real-time reaktor pirolisis kotoran ayam &middot; AI threshold control &middot; Konversi jadi bio-oil</span></p></div></div>
+  <div class="kpi-bar">
+    <div class="kpi-item"><div class="kpi-dot" style="background:#f0973d"></div><div><div class="k-l"><span data-i18n="kl_tmp">Suhu Reaktor</span></div><div class="k-v" id="kpi-tmp">500 &deg;C</div></div></div>
+    <div class="kpi-item"><div class="kpi-dot" style="background:#2563eb"></div><div><div class="k-l">Tekanan</div><div class="k-v" id="kpi-prs">1.4 bar</div></div></div>
+    <div class="kpi-item"><div class="kpi-dot" style="background:#d97706"></div><div><div class="k-l"><span data-i18n="kl_oil">Bio-oil Terkumpul</span></div><div class="k-v" id="kpi-oil">0.0 L</div></div></div>
+    <div class="kpi-item"><div class="kpi-dot" style="background:#0891b2"></div><div><div class="k-l"><span data-i18n="kl_cond">Suhu Kondensor</span></div><div class="k-v" id="kpi-cond">120 &deg;C</div></div></div>
+    <div class="kpi-item"><div class="kpi-dot" style="background:#7c3aed"></div><div><div class="k-l"><span data-i18n="kl_status">Status Proses</span></div><div class="k-v" id="kpi-status" style="color:var(--eco)"><span data-i18n="txt_aktif">AKTIF</span></div></div></div>
+  </div>
+  <div class="g4">
+    <div class="c mc" id="crd-tmp"><div class="mic mg"><i class="fa-solid fa-fire-flame-curved"></i></div><div class="mlb">Suhu Reaktor</div><div class="mv"><span id="mv-tmp">500</span><span> &deg;C</span></div><div class="mst ok" id="ms-tmp"><i class="fa-solid fa-check"></i> Rentang 350&ndash;600&deg;C</div></div>
+    <div class="c mc" id="crd-prs"><div class="mic mb2"><i class="fa-solid fa-gauge"></i></div><div class="mlb"><span data-i18n="mlb_prs">Tekanan Reaktor</span></div><div class="mv"><span id="mv-prs">1.4</span><span> bar</span></div><div class="mst ok" id="ms-prs"><i class="fa-solid fa-check"></i> Normal 1&ndash;2 bar</div></div>
+    <div class="c mc" id="crd-o2"><div class="mic ma"><i class="fa-solid fa-shield-halved"></i></div><div class="mlb"><span data-i18n="mlb_o2">Sensor Oksigen</span></div><div class="mv"><span id="mv-o2">0</span><span> ppm</span></div><div class="mst ok" id="ms-o2"><i class="fa-solid fa-check"></i> Tersegel, aman</div></div>
+    <div class="c mc" id="crd-oil"><div class="mic mog"><i class="fa-solid fa-droplet"></i></div><div class="mlb"><span data-i18n="mlb_oilbatch">Bio-oil Batch Ini</span></div><div class="mv"><span id="mv-oil">0.0</span><span> L</span></div><div class="mst ok" id="ms-oil"><i class="fa-solid fa-arrow-up"></i> Terkumpul</div></div>
+  </div>
+  <div class="g2">
+    <div class="c"><div class="ct"><i class="fa-solid fa-chart-line"></i> <span data-i18n="ct_tmpchart">Suhu Reaktor vs Waktu</span><span class="ct-r">Rolling 2 Jam</span></div><div class="cw lg"><canvas id="ch-tmp"></canvas></div></div>
+    <div class="c"><div class="ct"><i class="fa-solid fa-chart-area"></i> <span data-i18n="ct_oilchart">Akumulasi Bio-oil</span><span class="ct-r">m&sup3;/hari &middot; Live</span></div><div class="cw lg"><canvas id="ch-oil"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="c">
+      <div class="ct"><i class="fa-solid fa-diagram-project"></i> <span data-i18n="ct_flow">Alur Proses PYRO-AI</span></div>
+      <div class="flow">
+        <div class="fn"><div class="fc" style="background:#fff7ed;border-color:#c2410c;color:#c2410c;border-width:2.5px"><i class="fa-solid fa-drumstick-bite"></i></div><div class="fl" data-i18n="fl_feed">Kotoran Ayam</div><div class="fs" data-i18n="fs_feed">Feedstock</div></div>
+        <div class="fa"><div class="fal"></div><div class="fah"></div></div>
+        <div class="fn"><div class="fc fc-g" id="nd1"><i class="fa-solid fa-fire-flame-curved"></i></div><div class="fl" data-i18n="fl_u1">Reaktor</div><div class="fs">Unit 1</div></div>
+        <div class="fa"><div class="fal"></div><div class="fah"></div></div>
+        <div class="fn"><div class="fc fc-a" id="nd2"><i class="fa-solid fa-wind"></i></div><div class="fl" data-i18n="fl_u2">Kondensor</div><div class="fs">Unit 2</div></div>
+        <div class="fa"><div class="fal"></div><div class="fah"></div></div>
+        <div class="fn"><div class="fc fc-b" id="nd3"><i class="fa-solid fa-gas-pump"></i></div><div class="fl" data-i18n="fl_u3">Storage</div><div class="fs">Unit 3</div></div>
+      </div>
+      <div class="dk"><div class="dk-l">Status Sistem PYRO-AI</div><div class="dk-s" id="sys-s">Inisialisasi...</div><div class="dk-d" id="sys-d">Memuat sensor...</div></div>
+    </div>
+    <div class="c">
+      <div class="ct"><i class="fa-solid fa-terminal"></i> <span data-i18n="ct_console">AI Alert Console</span> <span class="ct-r" id="con-cnt">0 event</span></div>
+      <div class="con" id="con" style="height:208px">
+        <div class="ll info"><span class="lt">[BOOT]</span> PYRO-AI online...</div>
+        <div class="ll ok"><span class="lt">[BOOT]</span> Sensor IoT terhubung &#10003;</div>
+        <div class="ll sys"><span class="lt">[BOOT]</span> Polling 3000ms aktif</div>
+        <div class="ll sys"><span class="lt">[BOOT]</span> Threshold farmer-controlled dimuat &#10003;</div>
+      </div>
+    </div>
+  </div>
+  <div class="c mb">
+    <div class="ct"><i class="fa-solid fa-fire"></i> <span data-i18n="ct_heatmap">Heatmap Intensitas Produksi Bio-oil &mdash; 21 Batch Terakhir</span></div>
+    <div style="font-size:10px;color:var(--txm);margin-bottom:8px"><span data-i18n="p_heatmap">Intensitas warna = volume bio-oil per batch. Semakin gelap = semakin tinggi hasil.</span></div>
+    <div class="hm-grid" id="hm-grid"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:9.5px;color:var(--txm)">Rendah<div style="display:flex;gap:2px"><div style="width:14px;height:8px;border-radius:2px;background:#fef0dc"></div><div style="width:14px;height:8px;border-radius:2px;background:#fcd34d"></div><div style="width:14px;height:8px;border-radius:2px;background:#f0973d"></div><div style="width:14px;height:8px;border-radius:2px;background:#d97706"></div><div style="width:14px;height:8px;border-radius:2px;background:#b45309"></div></div>Tinggi</div>
+  </div>
+</div>
+
+<!-- UNIT 1: REAKTOR -->
+<div id="pg-u1" class="pg">
+  <div class="ph"><div class="ph-l"><h1><i class="fa-solid fa-flask"></i> <span data-i18n="h1_u1">Unit 1 &mdash; Reaktor Pirolisis</span></h1><p><span data-i18n="p_u1">Ruang pemanasan tanpa oksigen (350&ndash;600&deg;C) &middot; Mengubah kotoran ayam jadi uap panas + arang (biochar)</span></p></div></div>
+  <div class="g5 mb">
+    <div class="c mc" id="dg-c-tmp"><div class="mic ma"><i class="fa-solid fa-thermometer-half"></i></div><div class="mlb">Suhu Reaktor</div><div class="mv"><span id="dg-tv">500</span><span> &deg;C</span></div><div class="mst ok" id="dg-tst"><i class="fa-solid fa-check"></i> 350&ndash;600&deg;C</div></div>
+    <div class="c mc" id="dg-c-prs"><div class="mic mb2"><i class="fa-solid fa-gauge"></i></div><div class="mlb">Tekanan</div><div class="mv"><span id="dg-pv">1.4</span><span> bar</span></div><div class="mst ok" id="dg-pst"><i class="fa-solid fa-check"></i> 1&ndash;2 bar</div></div>
+    <div class="c mc" id="dg-c-rate"><div class="mic mr"><i class="fa-solid fa-gauge-high"></i></div><div class="mlb"><span data-i18n="mlb_rate">Laju Pemanasan</span></div><div class="mv"><span id="dg-nv">8.2</span><span> &deg;C/mnt</span></div><div class="mst ok" id="dg-nst"><i class="fa-solid fa-check"></i> Stabil</div></div>
+    <div class="c mc"><div class="mic mp"><i class="fa-solid fa-shield-halved"></i></div><div class="mlb"><span data-i18n="mlb_o2stat">Status Oksigen</span></div><div class="mv" style="font-size:15px"><span id="dg-o2">TERSEGEL</span></div><div class="mst ok"><i class="fa-solid fa-check"></i> 0 ppm</div></div>
+    <div class="c mc"><div class="mic mog"><i class="fa-solid fa-cubes"></i></div><div class="mlb"><span data-i18n="mlb_charform">Biochar Terbentuk</span></div><div class="mv"><span id="dg-char">0.0</span><span> kg</span></div><div class="mst ok"><i class="fa-solid fa-check"></i> Akumulasi</div></div>
+  </div>
+  <div class="g2">
+    <div class="c"><div class="ct"><i class="fa-solid fa-chart-line"></i> <span data-i18n="ct_multiparam">Tren Multi-Parameter Reaktor (24 Jam)</span></div><div class="cw xl"><canvas id="ch-dg"></canvas></div></div>
+    <div>
+      <div class="c mb">
+        <div class="ct"><i class="fa-solid fa-cube"></i> <span data-i18n="ct_3d">Visualisasi 3D Reaktor &mdash; Proses Pirolisis</span></div>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div class="dg3d-wrap">
+            <div class="dg3d-cap">REAKTOR 350&ndash;600&deg;C</div>
+            <div class="dg3d-scene"><div class="dg3d-body" id="tank3d"><div class="dg3d-shine"></div><div class="dlay dgas"><span data-i18n="d3l1">&#8679; UAP + SYNGAS</span></div><div class="dlay dliq"><span data-i18n="d3l2">&#128293; ZONA PANAS AKTIF</span></div><div class="dlay dsol"><span data-i18n="d3l3">&#9632; BIOCHAR (ARANG)</span></div></div></div>
+          </div>
+          <div style="flex:1;font-size:11px;line-height:1.6;padding-top:6px">
+            <div style="margin-bottom:9px"><span style="background:#fef3c7;color:#78350f;font-weight:700;padding:2px 8px;border-radius:5px;font-size:10px">Fase Uap (~25%)</span><br><span style="color:var(--txm);display:block;margin-top:3px">Uap panas + syngas &rarr; dialirkan ke kondensor</span></div>
+            <div style="margin-bottom:9px"><span style="background:#fef0dc;color:#7c3e0a;font-weight:700;padding:2px 8px;border-radius:5px;font-size:10px">Zona Panas Aktif (~55%)</span><br><span style="color:var(--txm);display:block;margin-top:3px">Dekomposisi termal tanpa oksigen berlangsung</span></div>
+            <div style="margin-bottom:9px"><span style="background:#fde68a;color:#92400e;font-weight:700;padding:2px 8px;border-radius:5px;font-size:10px">Biochar (~20%)</span><br><span style="color:var(--txm);display:block;margin-top:3px">Residu padat &rarr; potensi pupuk tanah</span></div>
+            <div style="padding:10px;background:var(--bd2);border-radius:9px;border:1px solid var(--bd);font-size:10px;color:var(--txm)"><i class="fa-solid fa-circle-info" style="color:var(--eco);margin-right:5px"></i><strong style="color:var(--tx)">Filosofi PYRO-AI:</strong> AI membantu memonitor, tapi peternak tetap memegang kendali penuh atas batas aman operasional (lihat Pengaturan Threshold)</div>
+          </div>
+        </div>
+      </div>
+      <div class="c">
+        <div class="ct"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="ct_safety">Status Keamanan Reaktor</span></div>
+        <div class="dk" style="margin-bottom:10px"><div class="dk-l">Deteksi Dini AI &middot; Status Pemanasan</div><div class="dk-s" id="dg-bs">&#10003; STABIL OPTIMAL</div><div class="dk-d" id="dg-bd">Suhu 500&deg;C &middot; Tekanan 1.4 bar &middot; Tidak ada anomali terdeteksi</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div class="sbx"><div class="sbx-v" id="dg-tv2" style="color:var(--eco)">500</div><div class="sbx-l">&deg;C Suhu</div></div>
+          <div class="sbx"><div class="sbx-v" id="dg-pv2" style="color:var(--blue)">1.4</div><div class="sbx-l">bar Tekanan</div></div>
+          <div class="sbx"><div class="sbx-v" id="dg-rv2" style="color:var(--rose)">8.2</div><div class="sbx-l">&deg;C/mnt</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="c mb">
+    <div class="ct"><i class="fa-solid fa-timeline"></i> <span data-i18n="ct_legend">Legenda Status &amp; Penjelasan Teknis</span></div>
+    <div class="tl">
+      <div class="tl-item"><div class="tl-dot done"></div><div class="tl-h"><span data-i18n="tl1_h">Stabil (350&ndash;580&deg;C) &rarr; Kondisi Ideal</span></div><div class="tl-s"><span data-i18n="tl1_s">Reaktor beroperasi dalam rentang optimal untuk dekomposisi termal kotoran ayam tanpa oksigen. Yield bio-oil maksimal pada kondisi ini.</span></div></div>
+      <div class="tl-item"><div class="tl-dot active"></div><div class="tl-h"><span data-i18n="tl2_h">Fluktuasi (&plusmn;5%) &rarr; Perlu Perhatian</span></div><div class="tl-s"><span data-i18n="tl2_s">Suhu naik-turun di luar pola normal. AI merekomendasikan pengecekan laju umpan bahan baku dan kalibrasi pemanas.</span></div></div>
+      <div class="tl-item"><div class="tl-dot future"></div><div class="tl-h"><span data-i18n="tl3_h">Kritis (&gt;600&deg;C) &rarr; Intervensi Segera</span></div><div class="tl-s"><span data-i18n="tl3_s">Suhu melewati batas aman yang ditetapkan peternak. Sistem AI akan memicu alert dan merekomendasikan penurunan daya pemanas.</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT 2: KONDENSOR -->
+<div id="pg-u2" class="pg">
+  <div class="ph"><div class="ph-l"><h1><i class="fa-solid fa-wind"></i> <span data-i18n="h1_u2">Unit 2 &mdash; Kondensor</span></h1><p><span data-i18n="p_u2">Mendinginkan uap panas dari reaktor &middot; Menghasilkan bio-oil (cair) dan syngas (gas)</span></p></div></div>
+  <div class="g4 mb">
+    <div class="c mc" id="crd-ct"><div class="mic mr"><i class="fa-solid fa-temperature-low"></i></div><div class="mlb">Suhu Kondensor</div><div class="mv"><span id="mv-ct">120</span><span> &deg;C</span></div><div class="mst neu" id="ms-ct"><i class="fa-solid fa-circle-dot"></i> Mendingin</div></div>
+    <div class="c mc"><div class="mic mb2"><i class="fa-solid fa-wind"></i></div><div class="mlb"><span data-i18n="mlb_gasflow">Aliran Gas (Syngas)</span></div><div class="mv"><span id="mv-gas">6.1</span><span> m&sup3;/j</span></div><div class="mst ok" id="ms-gas"><i class="fa-solid fa-check"></i> Normal</div></div>
+    <div class="c mc"><div class="mic mog"><i class="fa-solid fa-droplet"></i></div><div class="mlb">Bio-oil Terkumpul</div><div class="mv"><span id="mv-oilc">0.0</span><span> L</span></div><div class="mst ok" id="ms-oilc"><i class="fa-solid fa-check"></i> Batch aktif</div></div>
+    <div class="c mc"><div class="mic ma"><i class="fa-solid fa-percent"></i></div><div class="mlb"><span data-i18n="mlb_effcond">Efisiensi Kondensasi</span></div><div class="mv"><span id="mv-eff">86</span><span> %</span></div><div class="mst ok" id="ms-eff"><i class="fa-solid fa-check"></i> Optimal</div></div>
+  </div>
+  <div class="g13">
+    <div class="c">
+      <div class="ct"><i class="fa-solid fa-gauge"></i> <span data-i18n="ct_readout">Readout Suhu Kondensor</span></div>
+      <div class="dp-big"><div class="dp-n dp-ok" id="dp-n">120</div><div class="dp-u">&deg;C</div><div style="margin-top:6px"><span class="dp-b dpb-ok" id="dp-b">&#10003; MENDINGIN NORMAL</span></div><div style="font-size:10px;color:var(--txm);margin-top:8px">Target akhir: <strong>&lt;60</strong>&deg;C</div></div>
+      <div><div style="font-size:10px;color:var(--txm);margin-bottom:5px;font-weight:600"><span data-i18n="p_coolprogress">Progres Pendinginan Uap</span></div><div class="pbt" style="height:14px"><div class="pbf pf-ok" id="cool-bar" style="width:28%">28%</div></div></div>
+    </div>
+    <div>
+      <div class="c mb">
+        <div class="ct"><i class="fa-solid fa-flask-vial"></i> <span data-i18n="ct_compo">Komposisi Output Kondensasi</span></div>
+        <div class="pb"><div class="pb-row"><span><i class="fa-solid fa-droplet" style="color:#b45309;margin-right:3px"></i> Bio-oil (Cair)</span><span id="oil-lv" style="color:var(--eco);font-weight:700">62%</span></div><div class="pbt" style="height:20px"><div class="pbf pf-g" id="bar-oil" style="width:62%">62%</div></div><div style="font-size:9.5px;color:var(--txm);margin-top:3px"><span data-i18n="p_oildesc">Fraksi terkondensasi menjadi minyak mentah pirolisis</span></div></div>
+        <div class="pb"><div class="pb-row"><span><i class="fa-solid fa-wind" style="color:#60a5fa;margin-right:3px"></i> Syngas (Gas)</span><span style="color:var(--blue);font-weight:700" id="syngas-lv">30%</span></div><div class="pbt" style="height:20px"><div class="pbf pf-b" id="bar-syngas" style="width:30%">30%</div></div><div style="font-size:9.5px;color:var(--txm);margin-top:3px"><span data-i18n="p_gasdesc">Gas mudah terbakar &mdash; berpotensi self-power reaktor</span></div></div>
+        <div class="pb" style="margin-bottom:0"><div class="pb-row"><span><i class="fa-solid fa-circle-minus" style="color:#7a6d5f;margin-right:3px"></i> Uap Air &amp; Losses</span><span id="loss-lv" style="color:var(--txm);font-weight:700">8%</span></div><div class="pbt" style="height:20px"><div class="pbf" style="width:8%;background:#a89a89">8%</div></div><div style="font-size:9.5px;color:var(--txm);margin-top:3px"><span data-i18n="p_lossdesc">Kelembaban sisa &amp; kehilangan proses minor</span></div></div>
+      </div>
+      <div class="c"><div class="ct"><i class="fa-solid fa-chart-line"></i> <span data-i18n="ct_condtrend">Tren Suhu Kondensor &amp; Aliran Gas (60 Menit)</span></div><div class="cw sm"><canvas id="ch-scr"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT 3: STORAGE -->
+<div id="pg-u3" class="pg">
+  <div class="ph"><div class="ph-l"><h1><i class="fa-solid fa-gas-pump"></i> <span data-i18n="h1_u3">Unit 3 &mdash; Storage &amp; Blending</span></h1><p><span data-i18n="p_u3">Tangki penyimpanan bio-oil &middot; Estimasi kebutuhan blending dengan solar &middot; Siap dipakai traktor</span></p></div></div>
+  <div class="g4 mb">
+    <div class="c mc"><div class="mic mg"><i class="fa-solid fa-circle-dot"></i></div><div class="mlb">Kapasitas Storage</div><div class="mv"><span id="t3-pct-mc">42</span><span> %</span></div><div class="mst ok"><i class="fa-solid fa-check"></i> Cukup operasi</div></div>
+    <div class="c mc"><div class="mic mb2"><i class="fa-solid fa-cubes"></i></div><div class="mlb">Volume Bio-oil</div><div class="mv"><span id="t3-vol-mc">42.0</span><span> L</span></div><div class="mst neu"><i class="fa-solid fa-circle-dot"></i> /100 L</div></div>
+    <div class="c mc"><div class="mic mog"><i class="fa-solid fa-flask"></i></div><div class="mlb"><span data-i18n="mlb_qual">Status Kualitas</span></div><div class="mv" style="font-size:16px"><span id="t3-qual" style="color:var(--eco)">BAIK</span></div><div class="mst ok"><i class="fa-solid fa-check"></i> Viskositas normal</div></div>
+    <div class="c mc"><div class="mic mp"><i class="fa-solid fa-calendar-days"></i></div><div class="mlb"><span data-i18n="mlb_blendest">Estimasi Blending</span></div><div class="mv" style="font-size:16px"><span id="t3-blend">~3 hari</span></div><div class="mst ok"><i class="fa-solid fa-check"></i> Berdasar pola pakai</div></div>
+  </div>
+  <div class="g3">
+    <div class="c">
+      <div class="ct"><i class="fa-solid fa-circle-dot"></i> <span data-i18n="ct_gauge">Gauge Storage</span></div>
+      <div class="gdc" style="height:175px"><canvas id="ch-gauge" width="175" height="175"></canvas><div class="gdt"><div class="gdt-v" id="t3-pct">42%</div><div class="gdt-l">storage</div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div class="sbx"><div class="sbx-v" id="t3-vol" style="color:var(--eco)">42.0</div><div class="sbx-l">L bio-oil</div></div><div class="sbx"><div class="sbx-v" id="t3-visc" style="color:var(--blue)">Normal</div><div class="sbx-l">viskositas</div></div></div>
+    </div>
+    <div class="sp2" style="display:flex;flex-direction:column;gap:14px">
+      <div class="rt"><div class="rt-l"><i class="fa-solid fa-hourglass-half"></i>&nbsp; Estimasi Waktu Hingga Blending</div><div class="rt-v" id="rtclk">72:00:00</div><div class="rt-s">Jam : Menit : Detik &middot; Berdasarkan rata-rata konsumsi traktor harian</div></div>
+      <div class="g2" style="margin-bottom:0">
+        <div class="c"><div class="ct"><i class="fa-solid fa-chart-pie"></i> <span data-i18n="ct_plan">Rencana Pemanfaatan Bio-oil</span></div><div style="display:flex;gap:12px;align-items:center"><div style="width:130px;height:130px;flex-shrink:0"><canvas id="ch-alloc" width="130" height="130"></canvas></div><div style="flex:1;font-size:11px"><div style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:3px"><div style="width:10px;height:10px;background:var(--eco);border-radius:3px;flex-shrink:0"></div><span style="font-weight:700">55% Blending Solar</span></div><div style="color:var(--txm)"><span data-i18n="p_blend1">Bahan bakar traktor pertanian</span></div></div><div style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:3px"><div style="width:10px;height:10px;background:#0891b2;border-radius:3px;flex-shrink:0"></div><span style="font-weight:700">30% Cadangan Energi</span></div><div style="color:var(--txm)"><span data-i18n="p_blend2">Genset darurat kandang</span></div></div><div><div style="display:flex;align-items:center;gap:7px;margin-bottom:3px"><div style="width:10px;height:10px;background:#7c3aed;border-radius:3px;flex-shrink:0"></div><span style="font-weight:700">15% Riset &amp; Sampel</span></div><div style="color:var(--txm)"><span data-i18n="p_blend3">Uji kualitas lanjutan</span></div></div></div></div></div>
+        <div class="c"><div class="ct"><i class="fa-solid fa-chart-line"></i> <span data-i18n="ct_fillTrend">Tren Pengisian Storage (7 Hari)</span></div><div class="cw sm"><canvas id="ch-t3h"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SENSOR STATUS -->
+<div id="pg-sensor" class="pg">
+  <div class="ph"><div class="ph-l"><h1><i class="fa-solid fa-microchip"></i> <span data-i18n="h1_sensor">Status Sensor IoT</span></h1><p><span data-i18n="p_sensor">Matriks kondisi real-time &middot; Update setiap 3 detik &middot; Sensor suhu, tekanan, oksigen, kualitas</span></p></div></div>
+  <div class="g3 mb">
+    <div class="c"><div class="ct" style="color:var(--eco)"><i class="fa-solid fa-flask"></i> Unit 1 &middot; Reaktor</div><div class="sg-grid" id="sg-t1"></div></div>
+    <div class="c"><div class="ct"><i class="fa-solid fa-wind"></i> Unit 2 &middot; Kondensor</div><div class="sg-grid" id="sg-t2"></div></div>
+    <div class="c"><div class="ct"><i class="fa-solid fa-gas-pump"></i> Unit 3 &middot; Storage</div><div class="sg-grid" id="sg-t3"></div></div>
+  </div>
+  <div class="g2">
+    <div class="c"><div class="ct"><i class="fa-solid fa-chart-bar"></i> Nilai Sensor vs Target (Radar)</div><div class="cw lg"><canvas id="ch-radar"></canvas></div></div>
+    <div class="c"><div class="ct"><i class="fa-solid fa-history"></i> <span data-i18n="ct_sensorlog">Log Pembacaan Sensor (20 Terakhir)</span></div><div class="tscroll"><table class="tbl"><thead><tr><th data-i18n="th_time">Waktu</th><th data-i18n="th_temp">Suhu</th><th data-i18n="th_prs">Tekanan</th><th>O&#8322;</th><th>Bio-oil</th><th data-i18n="th_cond">Kondensor</th><th data-i18n="th_status">Status</th></tr></thead><tbody id="sensor-log-body"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- PRODUK TURUNAN -->
+<div id="pg-produk" class="pg">
+  <div class="ph"><div class="ph-l"><h1><i class="fa-solid fa-recycle"></i> <span data-i18n="h1_produk">Produk Turunan &amp; Dampak Lingkungan</span></h1><p><span data-i18n="p_produk">Output sirkular: bio-oil, biochar, syngas &middot; Solusi konflik peternakan-warga &middot; Zero waste</span></p></div></div>
+  <div class="ndc"><div class="ndc-l"><i class="fa-solid fa-earth-asia"></i>&nbsp; <span data-i18n="ndc2_l">Kontribusi PYRO-AI &rarr; Solusi Energi Terbarukan Peternakan</span></div><div class="ndc-v"><span data-i18n="ndc2_v">Bau &amp; Konflik &darr;</span></div><div class="ndc-d"><span data-i18n="ndc2_d">Pirolisis mengubah limbah kotoran ayam yang selama ini memicu konflik warga-peternak menjadi bio-oil bernilai ekonomi. AI memastikan proses berjalan stabil dan aman terkendali oleh peternak sendiri, mendukung target energi baru terbarukan nasional.</span></div><div class="sdg-row"><div class="sdg" style="background:#FCC30B">7</div><div style="font-size:10px;color:rgba(255,255,255,.6)">SDG 7<br><span data-i18n="sdg7">Energi Bersih</span></div><div class="sdg" style="background:#BF8B2E">12</div><div style="font-size:10px;color:rgba(255,255,255,.6)">SDG 12<br>Produksi</div><div class="sdg" style="background:#3F7E44">13</div><div style="font-size:10px;color:rgba(255,255,255,.6)">SDG 13<br>Iklim</div></div></div>
+  <div class="g3">
+    <div class="c"><div style="font-size:28px;margin-bottom:9px">&#128293;</div><div style="font-size:14px;font-weight:800;color:var(--eco3);margin-bottom:4px" data-i18n="bp1_title">Bio-oil</div><div style="font-size:10px;color:var(--txm);margin-bottom:10px"><span data-i18n="bp1_sub">Output utama &middot; Siap diblending dengan solar</span></div><div style="display:flex;align-items:baseline;gap:3px;margin-bottom:4px"><div style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--eco)" id="bp-oil">0.0 L</div><div style="font-size:10.5px;color:var(--txm)" data-i18n="txt_batchini">batch ini</div></div><div style="height:1px;background:var(--bd);margin:9px 0"></div><div style="font-size:11px;color:var(--tx);margin-bottom:5px;display:flex;gap:6px"><i class="fa-solid fa-check" style="color:var(--eco);flex-shrink:0;margin-top:2px"></i> <span data-i18n="bp1_l1">Bahan bakar cair alternatif untuk traktor pertanian</span></div><div style="font-size:11px;color:var(--tx);margin-bottom:5px;display:flex;gap:6px"><i class="fa-solid fa-check" style="color:var(--eco);flex-shrink:0;margin-top:2px"></i> <span data-i18n="bp1_l2">Mengurangi biaya solar peternakan</span></div></div>
+    <div class="c"><div style="font-size:28px;margin-bottom:9px">&#127807;</div><div style="font-size:14px;font-weight:800;color:var(--eco3);margin-bottom:4px" data-i18n="bp2_title">Biochar (Arang)</div><div style="font-size:10px;color:var(--txm);margin-bottom:10px"><span data-i18n="bp2_sub">Output sirkular &middot; Residu padat kaya karbon</span></div><div style="display:flex;align-items:baseline;gap:3px;margin-bottom:4px"><div style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--eco)" id="bp-char">0.0 kg</div><div style="font-size:10.5px;color:var(--txm)" data-i18n="txt_batchini2">batch ini</div></div><div style="height:1px;background:var(--bd);margin:9px 0"></div><div style="font-size:11px;color:var(--tx);margin-bottom:5px;display:flex;gap:6px"><i class="fa-solid fa-check" style="color:var(--eco);flex-shrink:0;margin-top:2px"></i> <span data-i18n="bp2_l1">Potensi pupuk tanah &amp; peningkat retensi karbon</span></div><div style="font-size:11px;color:var(--tx);margin-bottom:5px;display:flex;gap:6px"><i class="fa-solid fa-check" style="color:var(--eco);flex-shrink:0;margin-top:2px"></i> <span data-i18n="bp2_l2">Kurangi ketergantungan pupuk kimia</span></div></div>
+    <div class="c"><div style="font-size:28px;margin-bottom:9px">&#127800;</div><div style="font-size:14px;font-weight:800;color:var(--eco3);margin-bottom:4px">Syngas</div><div style="font-size:10px;color:var(--txm);margin-bottom:10px"><span data-i18n="bp3_sub">Output gas &middot; Berpotensi self-power reaktor</span></div><div style="display:flex;align-items:baseline;gap:3px;margin-bottom:4px"><div style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--eco)" id="bp-gas">0.0 m&sup3;</div><div style="font-size:10.5px;color:var(--txm)" data-i18n="txt_batchini3">batch ini</div></div><div style="height:1px;background:var(--bd);margin:9px 0"></div><div style="font-size:11px;color:var(--tx);margin-bottom:5px;display:flex;gap:6px"><i class="fa-solid fa-check" style="color:var(--eco);flex-shrink:0;margin-top:2px"></i> <span data-i18n="bp3_l1">Disirkulasikan untuk pemanas reaktor</span></div><div style="font-size:11px;color:var(--tx);margin-bottom:5px;display:flex;gap:6px"><i class="fa-solid fa-check" style="color:var(--eco);flex-shrink:0;margin-top:2px"></i> <span data-i18n="bp3_l2">Kurangi bahan bakar eksternal</span></div></div>
+  </div>
+</div>
+
+<!-- LOG -->
+<div id="pg-log" class="pg">
+  <div class="ph"><div class="ph-l"><h1><i class="fa-solid fa-file-lines"></i> <span data-i18n="h1_log">Riwayat &amp; Laporan</span></h1><p><span data-i18n="p_log">Log alert AI &middot; Rekap produksi per batch &middot; Audit trail anomali sensor</span></p></div><div class="ph-r"><button class="btn btn-p btn-sm" onclick="exportPDF()"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="btn_pdf">Export PDF</span></button><button class="btn btn-o btn-sm" onclick="clearLogs()"><i class="fa-solid fa-trash"></i> <span data-i18n="btn_del">Hapus</span></button><span style="font-size:11px;color:var(--txm)" id="lcount">0 entri</span></div></div>
+  <div class="g4 mb">
+    <div class="c mc"><div class="mic mr"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="mlb">DANGER</div><div class="mv"><span id="cnt-danger" style="color:var(--rose)">0</span></div><div class="mst neu">Kritis</div></div>
+    <div class="c mc"><div class="mic ma"><i class="fa-solid fa-circle-exclamation"></i></div><div class="mlb">WARNING</div><div class="mv"><span id="cnt-warn" style="color:var(--amber)">0</span></div><div class="mst neu">Peringatan</div></div>
+    <div class="c mc"><div class="mic mb2"><i class="fa-solid fa-circle-info"></i></div><div class="mlb">INFO</div><div class="mv"><span id="cnt-info">0</span></div><div class="mst neu">Informasi</div></div>
+    <div class="c mc"><div class="mic mg"><i class="fa-solid fa-clock"></i></div><div class="mlb">Uptime</div><div class="mv"><span id="cnt-up" style="font-size:16px">00:00</span></div><div class="mst ok">Sesi aktif</div></div>
+  </div>
+  <div class="c mb"><div class="ct"><i class="fa-solid fa-table"></i> <span data-i18n="ct_recap">Rekap Produksi per Batch</span></div><div class="tscroll"><table class="tbl"><thead><tr><th>Batch</th><th data-i18n="th_date">Tanggal</th><th data-i18n="th_dur">Durasi</th><th>Bio-oil (L)</th><th>Biochar (kg)</th><th>Syngas (m&sup3;)</th><th data-i18n="th_status2">Status</th></tr></thead><tbody>
+    <tr><td><strong>#011</strong></td><td>10 Jul 2026</td><td>6j 40m</td><td style="font-family:var(--mono);font-weight:700">38</td><td>18.5</td><td>14.1</td><td><span class="badge bg-g">Selesai &#10003;</span></td></tr>
+    <tr><td><strong>#012</strong></td><td>12 Jul 2026</td><td>6j 55m</td><td style="font-family:var(--mono);font-weight:700">41</td><td>19.2</td><td>15.6</td><td><span class="badge bg-g">Selesai &#10003;</span></td></tr>
+    <tr><td><strong>#013</strong></td><td>15 Jul 2026</td><td>7j 05m</td><td style="font-family:var(--mono);font-weight:700">44</td><td>20.1</td><td>16.3</td><td><span class="badge bg-g">Selesai &#10003;</span></td></tr>
+    <tr><td><strong>#014 (aktif)</strong></td><td>18 Jul 2026&ndash;Sekarang</td><td id="cy-dur">00:00</td><td style="font-family:var(--mono);font-weight:700" id="cy-oil">0.0</td><td id="cy-char">0.0</td><td id="cy-gas">0.0</td><td><span class="badge bg-b">&#128260; Berjalan</span></td></tr>
+  </tbody></table></div></div>
+  <div class="c"><div class="ct"><i class="fa-solid fa-terminal"></i> <span data-i18n="ct_fullog">Log Alert AI Lengkap</span></div><div class="tscroll"><table class="tbl"><thead><tr><th>Timestamp</th><th>Sensor</th><th data-i18n="th_ctx">Konteks Anomali</th><th data-i18n="th_rec">Rekomendasi AI</th><th>Level</th></tr></thead><tbody id="ltbody"><tr><td colspan="5" style="text-align:center;color:var(--txm);padding:28px" data-i18n="td_noanom">Belum ada anomali. Sistem berjalan normal.</td></tr></tbody></table></div></div>
+</div>
+
+<!-- CONFIG / THRESHOLD -->
+<div id="pg-cfg" class="pg">
+  <div class="ph"><div class="ph-l"><h1><i class="fa-solid fa-sliders"></i> <span data-i18n="h1_cfg">Pengaturan Threshold</span></h1><p><span data-i18n="p_cfg">AI membantu, peternak memutuskan &middot; Atur sendiri batas aman operasional sistem</span></p></div><div class="ph-r"><button class="btn btn-p btn-sm" onclick="saveCfg()"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save1">Simpan</span></button><button class="btn btn-o btn-sm" onclick="resetCfg()"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="btn_reset">Reset</span></button></div></div>
+
+  <div class="ndc mb" style="padding:14px 18px">
+    <div class="ndc-l"><i class="fa-solid fa-hand"></i>&nbsp; <span data-i18n="ndc_l">Filosofi Kendali Peternak</span></div>
+    <div class="ndc-d" style="font-size:11px"><span data-i18n="ndc_d">Modul ini adalah nilai jual utama PYRO-AI: <strong style="color:#fff">AI tidak menggantikan peternak, tapi memberi kendali penuh</strong>. Semua batas keamanan di bawah ini bisa diatur bebas sesuai kondisi lapangan &mdash; AI hanya membantu memonitor dan mengingatkan.</span></div>
+  </div>
+
+  <div class="g2">
+    <div class="c"><div class="ct"><i class="fa-solid fa-flask"></i> Reaktor Pirolisis</div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr1_n">Suhu Maksimum Reaktor</span></div><div class="sr-d"><span data-i18n="sr1_d">Batas kritis atas &middot; Default 600&deg;C</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-tmax" value="600" step="5"><span class="su">&deg;C</span></div></div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr2_n">Suhu Minimum Stabil</span></div><div class="sr-d"><span data-i18n="sr2_d">Batas bawah operasi normal &middot; Default 350&deg;C</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-tmin" value="350" step="5"><span class="su">&deg;C</span></div></div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr3_n">Tekanan Maksimum</span></div><div class="sr-d"><span data-i18n="sr3_d">Batas keselamatan tangki &middot; Default 2.0 bar</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-pmax" value="2.0" step="0.1"><span class="su">bar</span></div></div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr4_n">Laju Pemanasan Maksimum</span></div><div class="sr-d"><span data-i18n="sr4_d">Cegah thermal shock &middot; Default 15&deg;C/menit</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-ratemax" value="15" step="1"><span class="su">&deg;C/m</span></div></div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr5_n">Batas Oksigen Aman</span></div><div class="sr-d"><span data-i18n="sr5_d">Deteksi kebocoran segel &middot; Default 50 ppm</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-o2max" value="50" step="5"><span class="su">ppm</span></div></div>
+    </div>
+    <div class="c"><div class="ct"><i class="fa-solid fa-wind"></i> Kondensor &amp; Storage</div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr6_n">Suhu Akhir Kondensor</span></div><div class="sr-d"><span data-i18n="sr6_d">Target pendinginan optimal &middot; Default 60&deg;C</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-condmax" value="60" step="5"><span class="su">&deg;C</span></div></div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr7_n">Efisiensi Kondensasi Minimum</span></div><div class="sr-d"><span data-i18n="sr7_d">Batas bawah performa &middot; Default 75%</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-effmin" value="75" step="1"><span class="su">%</span></div></div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr8_n">Level Alert Storage</span></div><div class="sr-d"><span data-i18n="sr8_d">Peringatan tangki hampir penuh &middot; Default 90 L</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-storcap" value="90" step="5"><span class="su">L</span></div></div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr9_n">Volume Minimum Blending</span></div><div class="sr-d"><span data-i18n="sr9_d">Batas siap dicampur solar &middot; Default 30 L</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-blendmin" value="30" step="5"><span class="su">L</span></div></div>
+      <div class="sr"><div class="sr-i"><div class="sr-n"><span data-i18n="sr10_n">Kapasitas Tangki Total</span></div><div class="sr-d"><span data-i18n="sr10_d">Ukuran storage terpasang &middot; Default 100 L</span></div></div><div class="sr-inp"><input class="si" type="number" id="set-tankcap" value="100" step="10"><span class="su">L</span></div></div>
+    </div>
+  </div>
+  <div class="c"><div class="ct"><i class="fa-solid fa-circle-info"></i> <span data-i18n="ct_info">Informasi Sistem</span></div><div class="igrid"><div><span data-i18n="ig1">Nama Sistem</span><strong>PYRO-AI Dashboard</strong></div><div><span data-i18n="ig2">Penulis</span><strong>Farid Nadir Amrulloh &amp; Muhamad Daffa Amrulloh</strong></div><div><span data-i18n="ig3">Institusi</span><strong>STT Wastukancana &amp; Politeknik Bhakti Asih</strong></div><div><span data-i18n="ig4">Lomba</span><strong>KOMADIKSI Festival 2026</strong></div><div><span data-i18n="ig5">Polling IoT</span><strong>3000 ms real-time</strong></div><div><span data-i18n="ig6">Deadline</span><strong id="deadline-val">10 Agustus 2026</strong></div></div></div>
+</div>
+
+</main>
+<div id="toast"><i class="fa-solid fa-circle-check"></i> <span id="tmsg"></span></div>
+<script>
+const I18N={
+ id:{"sb_tagline": "Pyrolysis Dashboard", "sb_comp": "KOMADIKSI Festival 2026 &middot; Lampiran Esai", "sb_oil_lbl": "Bio-oil hari ini:&nbsp;", "sc_monitor": "Monitoring Sistem", "nav_dash": "Dashboard Utama", "nav_u1": "Reaktor Pirolisis (1)", "nav_u2": "Kondensor (2)", "nav_u3": "Storage &amp; Blending (3)", "sc_analysis": "Analisis", "nav_sensor": "Status Sensor IoT", "sc_mgmt": "Manajemen", "nav_produk": "Produk Turunan", "nav_log": "Riwayat &amp; Laporan", "sc_settings": "Pengaturan", "nav_cfg": "Pengaturan Threshold", "sb_footer": "PYRO-AI &middot; Kotoran Ayam &middot; IoT + AI<br>by Farid Nadir A. &middot; STT Wastukancana<br>Purwakarta, Jawa Barat 2026", "h1_dash": "Dashboard Utama PYRO-AI", "tb_sub": "Monitoring Real-Time IoT &middot; Pirolisis Kotoran Ayam &middot; AI Predictive Threshold", "tb_ai": "AI Online", "p_dash": "Monitoring real-time reaktor pirolisis kotoran ayam &middot; AI threshold control &middot; Konversi jadi bio-oil", "kl_tmp": "Suhu Reaktor", "kl_oil": "Bio-oil Terkumpul", "kl_cond": "Suhu Kondensor", "kl_status": "Status Proses", "mlb_prs": "Tekanan Reaktor", "mlb_o2": "Sensor Oksigen", "mlb_oilbatch": "Bio-oil Batch Ini", "ct_tmpchart": "Suhu Reaktor vs Waktu", "ct_oilchart": "Akumulasi Bio-oil", "ct_flow": "Alur Proses PYRO-AI", "fl_feed": "Kotoran Ayam", "fs_feed": "Feedstock", "fl_u1": "Reaktor", "fl_u2": "Kondensor", "fl_u3": "Storage", "ct_console": "AI Alert Console", "ct_heatmap": "Heatmap Intensitas Produksi Bio-oil &mdash; 21 Batch Terakhir", "p_heatmap": "Intensitas warna = volume bio-oil per batch. Semakin gelap = semakin tinggi hasil.", "h1_u1": "Unit 1 &mdash; Reaktor Pirolisis", "p_u1": "Ruang pemanasan tanpa oksigen (350&ndash;600&deg;C) &middot; Mengubah kotoran ayam jadi uap panas + arang (biochar)", "mlb_rate": "Laju Pemanasan", "mlb_o2stat": "Status Oksigen", "mlb_charform": "Biochar Terbentuk", "ct_multiparam": "Tren Multi-Parameter Reaktor (24 Jam)", "ct_3d": "Visualisasi 3D Reaktor &mdash; Proses Pirolisis", "ct_safety": "Status Keamanan Reaktor", "ct_legend": "Legenda Status &amp; Penjelasan Teknis", "tl1_h": "Stabil (350&ndash;580&deg;C) &rarr; Kondisi Ideal", "tl1_s": "Reaktor beroperasi dalam rentang optimal untuk dekomposisi termal kotoran ayam tanpa oksigen. Yield bio-oil maksimal pada kondisi ini.", "tl2_h": "Fluktuasi (&plusmn;5%) &rarr; Perlu Perhatian", "tl2_s": "Suhu naik-turun di luar pola normal. AI merekomendasikan pengecekan laju umpan bahan baku dan kalibrasi pemanas.", "tl3_h": "Kritis (&gt;600&deg;C) &rarr; Intervensi Segera", "tl3_s": "Suhu melewati batas aman yang ditetapkan peternak. Sistem AI akan memicu alert dan merekomendasikan penurunan daya pemanas.", "h1_u2": "Unit 2 &mdash; Kondensor", "p_u2": "Mendinginkan uap panas dari reaktor &middot; Menghasilkan bio-oil (cair) dan syngas (gas)", "mlb_gasflow": "Aliran Gas (Syngas)", "mlb_effcond": "Efisiensi Kondensasi", "ct_readout": "Readout Suhu Kondensor", "p_coolprogress": "Progres Pendinginan Uap", "ct_compo": "Komposisi Output Kondensasi", "p_oildesc": "Fraksi terkondensasi menjadi minyak mentah pirolisis", "p_gasdesc": "Gas mudah terbakar &mdash; berpotensi self-power reaktor", "p_lossdesc": "Kelembaban sisa &amp; kehilangan proses minor", "ct_condtrend": "Tren Suhu Kondensor &amp; Aliran Gas (60 Menit)", "h1_u3": "Unit 3 &mdash; Storage &amp; Blending", "p_u3": "Tangki penyimpanan bio-oil &middot; Estimasi kebutuhan blending dengan solar &middot; Siap dipakai traktor", "mlb_qual": "Status Kualitas", "mlb_blendest": "Estimasi Blending", "ct_gauge": "Gauge Storage", "ct_plan": "Rencana Pemanfaatan Bio-oil", "p_blend1": "Bahan bakar traktor pertanian", "p_blend2": "Genset darurat kandang", "p_blend3": "Uji kualitas lanjutan", "ct_fillTrend": "Tren Pengisian Storage (7 Hari)", "h1_sensor": "Status Sensor IoT", "p_sensor": "Matriks kondisi real-time &middot; Update setiap 3 detik &middot; Sensor suhu, tekanan, oksigen, kualitas", "ct_sensorlog": "Log Pembacaan Sensor (20 Terakhir)", "th_time": "Waktu", "th_temp": "Suhu", "th_prs": "Tekanan", "th_cond": "Kondensor", "th_status": "Status", "h1_produk": "Produk Turunan &amp; Dampak Lingkungan", "p_produk": "Output sirkular: bio-oil, biochar, syngas &middot; Solusi konflik peternakan-warga &middot; Zero waste", "ndc2_l": "Kontribusi PYRO-AI &rarr; Solusi Energi Terbarukan Peternakan", "ndc2_v": "Bau &amp; Konflik &darr;", "ndc2_d": "Pirolisis mengubah limbah kotoran ayam yang selama ini memicu konflik warga-peternak menjadi bio-oil bernilai ekonomi. AI memastikan proses berjalan stabil dan aman terkendali oleh peternak sendiri, mendukung target energi baru terbarukan nasional.", "sdg7": "Energi Bersih", "bp1_title": "Bio-oil", "bp1_sub": "Output utama &middot; Siap diblending dengan solar", "txt_batchini": "batch ini", "bp1_l1": "Bahan bakar cair alternatif untuk traktor pertanian", "bp1_l2": "Mengurangi biaya solar peternakan", "bp2_title": "Biochar (Arang)", "bp2_sub": "Output sirkular &middot; Residu padat kaya karbon", "txt_batchini2": "batch ini", "bp2_l1": "Potensi pupuk tanah &amp; peningkat retensi karbon", "bp2_l2": "Kurangi ketergantungan pupuk kimia", "bp3_sub": "Output gas &middot; Berpotensi self-power reaktor", "txt_batchini3": "batch ini", "bp3_l1": "Disirkulasikan untuk pemanas reaktor", "bp3_l2": "Kurangi bahan bakar eksternal", "h1_log": "Riwayat &amp; Laporan", "p_log": "Log alert AI &middot; Rekap produksi per batch &middot; Audit trail anomali sensor", "btn_pdf": "Export PDF", "btn_del": "Hapus", "ct_recap": "Rekap Produksi per Batch", "th_date": "Tanggal", "th_dur": "Durasi", "th_status2": "Status", "ct_fullog": "Log Alert AI Lengkap", "th_ctx": "Konteks Anomali", "th_rec": "Rekomendasi AI", "td_noanom": "Belum ada anomali. Sistem berjalan normal.</td></tr></tbody></table>", "h1_cfg": "Pengaturan Threshold", "p_cfg": "AI membantu, peternak memutuskan &middot; Atur sendiri batas aman operasional sistem", "btn_save1": "Simpan", "btn_reset": "Reset", "ndc_l": "Filosofi Kendali Peternak", "ndc_d": "Modul ini adalah nilai jual utama PYRO-AI: <strong style=\"color:#fff\">AI tidak menggantikan peternak, tapi memberi kendali penuh</strong>. Semua batas keamanan di bawah ini bisa diatur bebas sesuai kondisi lapangan &mdash; AI hanya membantu memonitor dan mengingatkan.", "sr1_n": "Suhu Maksimum Reaktor", "sr1_d": "Batas kritis atas &middot; Default 600&deg;C", "sr2_n": "Suhu Minimum Stabil", "sr2_d": "Batas bawah operasi normal &middot; Default 350&deg;C", "sr3_n": "Tekanan Maksimum", "sr3_d": "Batas keselamatan tangki &middot; Default 2.0 bar", "sr4_n": "Laju Pemanasan Maksimum", "sr4_d": "Cegah thermal shock &middot; Default 15&deg;C/menit", "sr5_n": "Batas Oksigen Aman", "sr5_d": "Deteksi kebocoran segel &middot; Default 50 ppm", "sr6_n": "Suhu Akhir Kondensor", "sr6_d": "Target pendinginan optimal &middot; Default 60&deg;C", "sr7_n": "Efisiensi Kondensasi Minimum", "sr7_d": "Batas bawah performa &middot; Default 75%", "sr8_n": "Level Alert Storage", "sr8_d": "Peringatan tangki hampir penuh &middot; Default 90 L", "sr9_n": "Volume Minimum Blending", "sr9_d": "Batas siap dicampur solar &middot; Default 30 L", "sr10_n": "Kapasitas Tangki Total", "sr10_d": "Ukuran storage terpasang &middot; Default 100 L", "ct_info": "Informasi Sistem", "ig1": "Nama Sistem", "ig2": "Penulis", "ig3": "Institusi", "ig4": "Lomba", "ig5": "Polling IoT", "ig6": "Deadline", "txt_aktif": "AKTIF", "d3l1": "&#8679; UAP + SYNGAS", "d3l2": "&#128293; ZONA PANAS AKTIF", "d3l3": "&#9632; BIOCHAR (ARANG)"},
+ en:{"sb_tagline": "Pyrolysis Dashboard", "sb_comp": "KOMADIKSI Festival 2026 &middot; Essay Appendix", "sb_oil_lbl": "Bio-oil today:&nbsp;", "sc_monitor": "Monitoring", "nav_dash": "Main Dashboard", "nav_u1": "Pyrolysis Reactor (1)", "nav_u2": "Condenser (2)", "nav_u3": "Storage &amp; Blending (3)", "sc_analysis": "Analysis", "nav_sensor": "IoT Sensor Status", "sc_mgmt": "Management", "nav_produk": "By-Products", "nav_log": "History &amp; Reports", "sc_settings": "Settings", "nav_cfg": "Threshold Settings", "sb_footer": "PYRO-AI &middot; Chicken Manure &middot; IoT + AI<br>by Farid Nadir A. &middot; STT Wastukancana<br>Purwakarta, West Java 2026", "tb_sub": "Real-Time IoT Monitoring &middot; Chicken Manure Pyrolysis &middot; AI Predictive Threshold", "tb_ai": "AI Online", "h1_dash": "PYRO-AI Main Dashboard", "p_dash": "Real-time monitoring of the chicken-manure pyrolysis reactor &middot; AI threshold control &middot; Converts waste into bio-oil", "h1_u1": "Unit 1 — Pyrolysis Reactor", "p_u1": "Oxygen-free heating chamber (350–600°C) &middot; Converts chicken manure into hot vapor + char (biochar)", "h1_u2": "Unit 2 — Condenser", "p_u2": "Cools hot vapor from the reactor &middot; Produces bio-oil (liquid) and syngas (gas)", "h1_u3": "Unit 3 — Storage &amp; Blending", "p_u3": "Bio-oil storage tank &middot; Diesel blending estimate &middot; Ready for tractor use", "p_sensor": "Real-time status matrix &middot; Updates every 3 seconds &middot; Temperature, pressure, oxygen, quality sensors", "h1_produk": "By-Products &amp; Environmental Impact", "p_produk": "Circular output: bio-oil, biochar, syngas &middot; Solution to farm-resident conflict &middot; Zero waste", "p_log": "AI alert log &middot; Production recap per batch &middot; Sensor anomaly audit trail", "p_cfg": "AI assists, the farmer decides &middot; Set your own safe operating limits", "h1_sensor": "IoT Sensor Status", "h1_log": "History & Reports", "h1_cfg": "Threshold Settings", "kl_tmp": "Reactor Temp", "kl_oil": "Bio-oil Collected", "kl_cond": "Condenser Temp", "kl_status": "Process Status", "ct_tmpchart": "Reactor Temp vs Time", "ct_oilchart": "Bio-oil Accumulation", "ct_flow": "PYRO-AI Process Flow", "ct_console": "AI Alert Console", "ct_heatmap": "Bio-oil Production Intensity Heatmap — Last 21 Batches", "p_heatmap": "Color intensity = bio-oil volume per batch. Darker = higher yield.", "mlb_prs": "Reactor Pressure", "mlb_o2": "Oxygen Sensor", "mlb_oilbatch": "Bio-oil This Batch", "fl_feed": "Manure", "fs_feed": "Feedstock", "fl_u1": "Reactor", "fl_u2": "Condenser", "fl_u3": "Storage", "mlb_rate": "Heating Rate", "mlb_o2stat": "Oxygen Status", "mlb_charform": "Biochar Formed", "ct_multiparam": "Multi-Parameter Reactor Trend (24h)", "ct_3d": "3D Reactor Visualization — Pyrolysis Process", "ct_safety": "Reactor Safety Status", "ct_legend": "Status Legend & Technical Notes", "tl1_h": "Stable (350–580°C) → Ideal Condition", "tl1_s": "The reactor operates within the optimal range for oxygen-free thermal decomposition of manure. Bio-oil yield is maximal in this condition.", "tl2_h": "Fluctuating (±5%) → Needs Attention", "tl2_s": "Temperature is oscillating outside normal patterns. AI recommends checking feedstock rate and heater calibration.", "tl3_h": "Critical (>600°C) → Immediate Intervention", "tl3_s": "Temperature exceeds the safety limit set by the farmer. The AI system triggers an alert and recommends reducing heater power.", "mlb_gasflow": "Gas Flow (Syngas)", "mlb_effcond": "Condensation Efficiency", "ct_readout": "Condenser Temp Readout", "p_coolprogress": "Vapor Cooling Progress", "ct_compo": "Condensation Output Composition", "p_oildesc": "Fraction condensed into raw pyrolysis oil", "p_gasdesc": "Combustible gas — potential to self-power the reactor", "p_lossdesc": "Residual moisture & minor process losses", "ct_condtrend": "Condenser Temp & Gas Flow Trend (60 min)", "mlb_qual": "Quality Status", "mlb_blendest": "Blending Estimate", "ct_gauge": "Storage Gauge", "ct_plan": "Bio-oil Utilization Plan", "p_blend1": "Agricultural tractor fuel", "p_blend2": "Emergency farm generator", "p_blend3": "Further quality testing", "ct_fillTrend": "Storage Fill Trend (7 days)", "btn_pdf": "Export PDF", "btn_del": "Delete", "btn_save1": "Save", "btn_reset": "Reset", "ndc_l": "Farmer Control Philosophy", "ndc_d": "This module is PYRO-AI's core value proposition: <strong style=\"color:#fff\">AI doesn't replace the farmer, it gives full control</strong>. All safety limits below can be freely adjusted to field conditions — AI only helps monitor and remind.", "sr1_n": "Max Reactor Temperature", "sr1_d": "Upper critical limit &middot; Default 600°C", "sr2_n": "Min Stable Temperature", "sr2_d": "Lower normal-operation limit &middot; Default 350°C", "sr3_n": "Max Pressure", "sr3_d": "Tank safety limit &middot; Default 2.0 bar", "sr4_n": "Max Heating Rate", "sr4_d": "Prevents thermal shock &middot; Default 15°C/min", "sr5_n": "Safe Oxygen Limit", "sr5_d": "Seal leak detection &middot; Default 50 ppm", "sr6_n": "Final Condenser Temp", "sr6_d": "Optimal cooling target &middot; Default 60°C", "sr7_n": "Min Condensation Efficiency", "sr7_d": "Lower performance limit &middot; Default 75%", "sr8_n": "Storage Alert Level", "sr8_d": "Tank nearly-full warning &middot; Default 90 L", "sr9_n": "Min Blending Volume", "sr9_d": "Ready-to-blend limit &middot; Default 30 L", "sr10_n": "Total Tank Capacity", "sr10_d": "Installed storage size &middot; Default 100 L", "ct_info": "System Information", "ig1": "System Name", "ig2": "Authors", "ig3": "Institution", "ig4": "Competition", "ig5": "IoT Polling", "ig6": "Deadline", "ct_sensorlog": "Sensor Reading Log (Last 20)", "th_time": "Time", "th_temp": "Temp", "th_prs": "Pressure", "th_cond": "Condenser", "th_status": "Status", "ct_recap": "Production Recap per Batch", "th_date": "Date", "th_dur": "Duration", "th_status2": "Status", "ct_fullog": "Full AI Alert Log", "th_ctx": "Anomaly Context", "th_rec": "AI Recommendation", "td_noanom": "No anomalies yet. System running normally.", "ndc2_l": "PYRO-AI Contribution → Renewable Energy Solution for Farms", "ndc2_v": "Odor & Conflict ↓", "ndc2_d": "Pyrolysis turns chicken-manure waste — which has long fueled resident-farmer conflict — into economically valuable bio-oil. AI keeps the process stable and safe, controlled by the farmer, supporting national renewable-energy targets.", "sdg7": "Clean Energy", "bp1_sub": "Main output &middot; Ready to blend with diesel", "bp1_title": "Bio-oil", "bp2_title": "Biochar (Char)", "txt_batchini": "this batch", "txt_batchini2": "this batch", "txt_batchini3": "this batch", "bp1_l1": "Alternative liquid fuel for agricultural tractors", "bp1_l2": "Reduces farm diesel costs", "bp2_l1": "Potential soil fertilizer & carbon retention booster", "bp2_l2": "Reduces reliance on chemical fertilizer", "bp3_sub": "Gas output &middot; Potential to self-power the reactor", "bp3_l1": "Recirculated to power the reactor heater", "bp3_l2": "Reduces external fuel use", "bp2_sub": "Circular output &middot; Carbon-rich solid residue", "txt_aktif": "ACTIVE", "d3l1": "&#8679; VAPOR + SYNGAS", "d3l2": "&#128293; ACTIVE HEAT ZONE", "d3l3": "&#9632; BIOCHAR (CHAR)"}
+};
+let LANG='id';
+function L(idText,enText){return LANG==='id'?idText:enText;}
+function applyLang(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(I18N[LANG] && I18N[LANG][k]!==undefined) el.innerHTML=I18N[LANG][k];
+  });
+  const titleKey = curPage;
+  if(titles[LANG] && titles[LANG][titleKey]) document.getElementById('ptitle').textContent = titles[LANG][titleKey];
+}
+function toggleLang(){
+  LANG = LANG==='id' ? 'en' : 'id';
+  document.getElementById('langLabel').textContent = LANG.toUpperCase();
+  applyLang();
+  toast(LANG==='id' ? 'Bahasa diubah ke Indonesia' : 'Language switched to English');
+}
+Chart.defaults.font.family="'Plus Jakarta Sans',sans-serif";Chart.defaults.color='#7a6d5f';
+let T={tmax:600,tmin:350,pmax:2.0,ratemax:15,o2max:50,condmax:60,effmin:75,storcap:90,blendmin:30,tankcap:100};
+let S={tmp:500,prs:1.4,rate:8.2,o2:0,oil:0,char:0,gas:0,condTmp:120,gasFlow:6.1,eff:86,pct:42,vol:42,batchSec:0};
+let logs=[],dCnt=0,wCnt=0,iCnt=0,tick=0,sessSec=0,conCnt=0,sHist=[];
+const titles={
+  id:{dash:'Dashboard Utama PYRO-AI',u1:'Unit 1 — Reaktor Pirolisis',u2:'Unit 2 — Kondensor',u3:'Unit 3 — Storage & Blending',sensor:'Status Sensor IoT',produk:'Produk Turunan',log:'Riwayat & Laporan',cfg:'Pengaturan Threshold'},
+  en:{dash:'PYRO-AI Main Dashboard',u1:'Unit 1 — Pyrolysis Reactor',u2:'Unit 2 — Condenser',u3:'Unit 3 — Storage & Blending',sensor:'IoT Sensor Status',produk:'By-Products',log:'History & Reports',cfg:'Threshold Settings'}
+};
+let curPage='dash';
+
+function go(id,el){document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.nav').forEach(n=>n.classList.remove('on'));document.getElementById('pg-'+id).classList.add('on');el.classList.add('on');curPage=id;document.getElementById('ptitle').textContent=titles[LANG][id];closeSB();}
+function openSB(){document.getElementById('sb').classList.add('open');document.getElementById('overlay').classList.add('on');}
+function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('overlay').classList.remove('on');}
+function toggleDark(){const d=document.documentElement;const dk=d.dataset.theme==='dark';d.dataset.theme=dk?'light':'dark';document.getElementById('dark-icon').className=dk?'fa-solid fa-moon':'fa-solid fa-sun';toast(dk?L('Mode terang aktif','Light mode on'):L('Mode gelap aktif','Dark mode on'));}
+
+// HEATMAP
+function buildHM(){const mx=50,c=['#fef0dc','#fcd34d','#f0973d','#d97706','#b45309'],g=document.getElementById('hm-grid');if(!g)return;g.innerHTML='';const vals=Array.from({length:21},()=>+(28+Math.random()*20).toFixed(1));for(let i=0;i<21;i++){const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px';const l=document.createElement('div');l.style.cssText='font-size:7.5px;color:var(--txm);text-align:center;font-weight:600';l.textContent='B'+(i+1);const cell=document.createElement('div');cell.className='hm-cell';const ci=Math.floor((vals[i]/mx)*4);cell.style.background=c[Math.min(4,ci)];cell.title='Batch '+(i+1)+': '+vals[i].toFixed(1)+' L';w.appendChild(l);w.appendChild(cell);g.appendChild(w);}}
+buildHM();
+
+// 3D REACTOR PARTICLES
+function makeBubbles(){const t=document.getElementById('tank3d');if(!t)return;for(let i=0;i<10;i++){const b=document.createElement('div');b.className='bubble';const sz=3+Math.random()*7;b.style.cssText=`width:${sz}px;height:${sz}px;left:${10+Math.random()*80}%;bottom:${Math.random()*25}%;animation-duration:${3+Math.random()*5}s;animation-delay:${Math.random()*5}s;--bx:${(Math.random()-.5)*20}px`;t.appendChild(b);}}
+makeBubbles();
+
+// CHARTS
+function ra(b,v,n=14){return Array.from({length:n},()=>+(b+(Math.random()-.5)*v*2).toFixed(2));}
+const tmpDat=Array.from({length:22},(_,i)=>i<4?+(25+i*110).toFixed(0):+(500+(Math.random()-.5)*15).toFixed(0));
+const cTmp=new Chart(document.getElementById('ch-tmp').getContext('2d'),{type:'line',data:{labels:Array.from({length:22},(_,i)=>i*6+'m'),datasets:[{label:'Suhu Reaktor (°C)',data:tmpDat,borderColor:'#b45309',backgroundColor:'rgba(180,83,9,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#b45309',pointRadius:2,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:9},maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>v+'°C',font:{size:10}}}}}});
+const oilDat=Array.from({length:22},(_,i)=>+(Math.min(50,i*2.3)).toFixed(1));
+const cOil=new Chart(document.getElementById('ch-oil').getContext('2d'),{type:'line',data:{labels:Array.from({length:22},(_,i)=>i*6+'m'),datasets:[{label:'Bio-oil Terkumpul (L)',data:oilDat,borderColor:'#0891b2',backgroundColor:'rgba(8,145,178,.08)',fill:true,tension:0.4,borderWidth:2.5,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:9},maxTicksLimit:8}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>v+' L',font:{size:10}}}}}});
+const lbs24=Array.from({length:24},(_,i)=>i+'h');
+const cDg=new Chart(document.getElementById('ch-dg').getContext('2d'),{type:'line',data:{labels:lbs24,datasets:[{label:'Suhu °C',data:ra(500,15,24),borderColor:'#b45309',backgroundColor:'transparent',yAxisID:'yT',tension:0.4,borderWidth:2,pointRadius:2},{label:'Tekanan bar',data:ra(1.4,.2,24),borderColor:'#2563eb',backgroundColor:'transparent',yAxisID:'yP',tension:0.4,borderWidth:2,pointRadius:2},{label:'Laju Pemanasan °C/mnt',data:ra(8.2,1.5,24),borderColor:'#e11d48',backgroundColor:'transparent',yAxisID:'yN',tension:0.4,borderWidth:2,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true,font:{size:11}}}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:9},maxTicksLimit:12}},yT:{type:'linear',position:'left',grid:{color:'rgba(0,0,0,.04)'},min:400,max:650,title:{display:true,text:'°C',font:{size:9}}},yP:{type:'linear',position:'right',grid:{display:false},min:0.5,max:2.5,title:{display:true,text:'bar',font:{size:9}}},yN:{type:'linear',position:'right',display:false}}}});
+const cScr=new Chart(document.getElementById('ch-scr').getContext('2d'),{type:'line',data:{labels:Array.from({length:20},(_,i)=>i*3+'m'),datasets:[{label:'Suhu Kondensor °C',data:ra(120,10,20),borderColor:'#0891b2',backgroundColor:'rgba(8,145,178,.07)',fill:true,tension:0.4,borderWidth:2,pointRadius:2},{label:'Aliran Gas m³/h',data:ra(6.1,1,20),borderColor:'#e11d48',backgroundColor:'transparent',tension:0.4,borderWidth:2,pointRadius:2,yAxisID:'yD'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true,font:{size:11}}}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:9}}},y:{grid:{color:'rgba(0,0,0,.04)'},min:40,max:180,ticks:{font:{size:9}}},yD:{type:'linear',position:'right',grid:{display:false},min:0,max:12,ticks:{font:{size:9}}}}}});
+const cGauge=new Chart(document.getElementById('ch-gauge').getContext('2d'),{type:'doughnut',data:{datasets:[{data:[42,58],backgroundColor:['#b45309','#e6e1da'],borderWidth:0}]},options:{responsive:false,maintainAspectRatio:false,cutout:'72%',plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('ch-alloc').getContext('2d'),{type:'doughnut',data:{labels:['Blending Solar','Cadangan Energi','Riset & Sampel'],datasets:[{data:[55,30,15],backgroundColor:['#b45309','#0891b2','#7c3aed'],borderWidth:0}]},options:{responsive:false,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{display:false}}}});
+const cT3h=new Chart(document.getElementById('ch-t3h').getContext('2d'),{type:'line',data:{labels:['D-6','D-5','D-4','D-3','D-2','D-1','Hari Ini'],datasets:[{label:'Volume (L)',data:[12,25,38,50,63,55,42],borderColor:'#d97706',backgroundColor:'rgba(217,119,6,.1)',fill:true,tension:0.3,borderWidth:2.5,pointRadius:3},{label:'Batas Alert',data:[90,90,90,90,90,90,90],borderColor:'rgba(225,29,72,.5)',borderDash:[5,4],backgroundColor:'transparent',borderWidth:1.5,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10}}}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:9}}}}}});
+const cRadar=new Chart(document.getElementById('ch-radar').getContext('2d'),{type:'radar',data:{labels:['Suhu','Tekanan','O₂(inv)','Bio-oil','Efisiensi','Storage'],datasets:[{label:'Aktual',data:[85,87,92,75,88,68],backgroundColor:'rgba(180,83,9,.15)',borderColor:'#b45309',borderWidth:2,pointBackgroundColor:'#b45309',pointRadius:4},{label:'Target',data:[100,100,100,100,95,80],backgroundColor:'rgba(37,99,235,.05)',borderColor:'rgba(37,99,235,.4)',borderDash:[4,4],borderWidth:1.5,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{r:{beginAtZero:true,max:100,ticks:{font:{size:9},stepSize:25},pointLabels:{font:{size:10}}}}}});
+
+// CLOCK
+function tickClock(){const n=new Date();document.getElementById('clk').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');}
+setInterval(tickClock,1000);tickClock();
+setInterval(()=>{sessSec++;const m=Math.floor(sessSec/60),s=sessSec%60;const el=document.getElementById('cnt-up');if(el)el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');},1000);
+let rtSec=72*3600;
+function tickRT(){if(rtSec>0)rtSec--;const h=Math.floor(rtSec/3600),m=Math.floor((rtSec%3600)/60),s=rtSec%60;const el=document.getElementById('rtclk');if(el)el.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+setInterval(tickRT,1000);tickRT();
+
+function toast(msg,ok=true){const el=document.getElementById('toast');el.querySelector('i').className=ok?'fa-solid fa-circle-check':'fa-solid fa-triangle-exclamation';document.getElementById('tmsg').textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3500);}
+
+function addLog(sensor,ctx,mit,lvl){const n=new Date(),ts=n.toLocaleTimeString('id-ID')+' '+n.toLocaleDateString('id-ID'),bc=lvl==='DANGER'?'bg-r':lvl==='WARNING'?'bg-a':'bg-b';logs.unshift({ts,sensor,ctx,mit,lvl,bc});if(lvl==='DANGER')dCnt++;else if(lvl==='WARNING')wCnt++;else iCnt++;conCnt++;const box=document.getElementById('con'),cls=lvl==='DANGER'?'bad':lvl==='WARNING'?'warn':'info',line=document.createElement('div');line.className='ll '+cls;line.innerHTML='<span class="lt">['+n.toLocaleTimeString('id-ID')+']</span>['+lvl+'] <strong>'+sensor+'</strong>: '+ctx;box.insertBefore(line,box.firstChild);while(box.children.length>40)box.removeChild(box.lastChild);const cc=document.getElementById('con-cnt');if(cc)cc.textContent=conCnt+' event';renderLog();const tot=dCnt+wCnt;const nb=document.getElementById('nb');if(nb)nb.textContent=tot;if(tot>0){const ap=document.getElementById('alert-pill');if(ap){ap.style.display='flex';document.getElementById('apill').textContent=tot;}}}
+function renderLog(){const tb=document.getElementById('ltbody');if(!tb)return;tb.innerHTML=logs.length===0?'<tr><td colspan="5" style="text-align:center;color:var(--txm);padding:28px">'+L('Belum ada anomali.','No anomalies yet.')+'</td></tr>':logs.map(l=>`<tr><td style="font-family:var(--mono);font-size:9.5px;white-space:nowrap;color:var(--txm)">${l.ts}</td><td style="font-weight:700;font-size:11px">${l.sensor}</td><td style="font-size:11px">${l.ctx}</td><td style="font-size:10.5px;color:var(--eco);font-style:italic;line-height:1.4">${l.mit}</td><td><span class="badge ${l.bc}">${l.lvl}</span></td></tr>`).join('');const lc=document.getElementById('lcount');if(lc)lc.textContent=logs.length+' '+L('entri','entries');const cd=document.getElementById('cnt-danger'),cw=document.getElementById('cnt-warn'),ci=document.getElementById('cnt-info');if(cd)cd.textContent=dCnt;if(cw)cw.textContent=wCnt;if(ci)ci.textContent=iCnt;}
+function clearLogs(){logs=[];dCnt=0;wCnt=0;iCnt=0;const nb=document.getElementById('nb');if(nb)nb.textContent='0';const ap=document.getElementById('alert-pill');if(ap)ap.style.display='none';renderLog();document.getElementById('con').innerHTML='<div class="ll sys"><span class="lt">[SYS]</span> '+L('Log dibersihkan.','Log cleared.')+'</div>';conCnt=0;const cc=document.getElementById('con-cnt');if(cc)cc.textContent='0 event';toast(L('Log berhasil dihapus.','Log successfully cleared.'));}
+function exportPDF(){toast(L('Mempersiapkan export laporan PDF...','Preparing PDF report export...'));}
+
+function buildSG(){const t1=[{nm:L('Suhu Reaktor','Reactor Temp'),ic:'fa-thermometer-half',val:S.tmp.toFixed(0),unit:'°C',ok:S.tmp>=T.tmin&&S.tmp<=T.tmax,clr:'#b45309'},{nm:L('Tekanan','Pressure'),ic:'fa-gauge',val:S.prs.toFixed(1),unit:'bar',ok:S.prs<=T.pmax,clr:'#2563eb'},{nm:L('Laju Pemanasan','Heating Rate'),ic:'fa-gauge-high',val:S.rate.toFixed(1),unit:'°C/m',ok:S.rate<T.ratemax,clr:'#e11d48'},{nm:L('Sensor O₂','O₂ Sensor'),ic:'fa-shield-halved',val:S.o2.toFixed(0),unit:'ppm',ok:S.o2<T.o2max,clr:'#7c3aed'}];const t2=[{nm:L('Suhu Kondensor','Condenser Temp'),ic:'fa-temperature-low',val:S.condTmp.toFixed(0),unit:'°C',ok:true,clr:'#0891b2'},{nm:L('Aliran Gas','Gas Flow'),ic:'fa-wind',val:S.gasFlow.toFixed(1),unit:'m³/h',ok:true,clr:'#2563eb'},{nm:L('Efisiensi','Efficiency'),ic:'fa-percent',val:S.eff.toFixed(0),unit:'%',ok:S.eff>=T.effmin,clr:'#d97706'},{nm:L('Bio-oil Batch','Bio-oil Batch'),ic:'fa-droplet',val:S.oil.toFixed(1),unit:'L',ok:true,clr:'#b45309'}];const t3=[{nm:L('Storage','Storage'),ic:'fa-circle-dot',val:S.pct,unit:'%',ok:S.vol<T.storcap,clr:'#b45309'},{nm:L('Volume','Volume'),ic:'fa-cubes',val:S.vol.toFixed(1),unit:'L',ok:true,clr:'#b45309'},{nm:L('Biochar','Biochar'),ic:'fa-cube',val:S.char.toFixed(1),unit:'kg',ok:true,clr:'#7c3aed'},{nm:L('Syngas','Syngas'),ic:'fa-wind',val:S.gas.toFixed(1),unit:'m³',ok:true,clr:'#0891b2'}];function rSG(id,items){const el=document.getElementById(id);if(!el)return;el.innerHTML=items.map(s=>`<div class="sg-item"><div class="sg-ico" style="background:${s.ok?'#fef0dc':'#fff1f2'}"><i class="fa-solid ${s.ic}" style="color:${s.ok?s.clr:'#e11d48'}"></i></div><div><div class="sg-nm">${s.nm}</div><div class="sg-vl" style="color:${s.ok?s.clr:'#e11d48'}">${s.val}${s.unit?' <span style="font-size:9px;color:var(--txm)">'+s.unit+'</span>':''}</div><div class="sg-st" style="color:${s.ok?'var(--mintd)':'var(--rose)'}">${s.ok?'● '+L('Normal','Normal'):'● '+L('Anomali','Anomaly')}</div></div></div>`).join('');}rSG('sg-t1',t1);rSG('sg-t2',t2);rSG('sg-t3',t3);}
+function addSR(){const n=new Date(),ok=S.tmp>=T.tmin&&S.tmp<=T.tmax&&S.prs<=T.pmax&&S.o2<T.o2max;sHist.unshift({ts:n.toLocaleTimeString('id-ID'),tmp:S.tmp.toFixed(0),prs:S.prs.toFixed(1),o2:S.o2.toFixed(0),oil:S.oil.toFixed(1),cond:S.condTmp.toFixed(0),ok});if(sHist.length>20)sHist.pop();const tb=document.getElementById('sensor-log-body');if(!tb)return;tb.innerHTML=sHist.map(r=>`<tr><td style="font-family:var(--mono);font-size:10px">${r.ts}</td><td>${r.tmp}°C</td><td>${r.prs} bar</td><td>${r.o2} ppm</td><td>${r.oil} L</td><td>${r.cond}°C</td><td><span class="badge ${r.ok?'bg-g':'bg-r'}">${r.ok?'OK':'!'}</span></td></tr>`).join('');}
+
+function saveCfg(){T.tmax=+document.getElementById('set-tmax').value;T.tmin=+document.getElementById('set-tmin').value;T.pmax=+document.getElementById('set-pmax').value;T.ratemax=+document.getElementById('set-ratemax').value;T.o2max=+document.getElementById('set-o2max').value;T.condmax=+document.getElementById('set-condmax').value;T.effmin=+document.getElementById('set-effmin').value;T.storcap=+document.getElementById('set-storcap').value;T.blendmin=+document.getElementById('set-blendmin').value;T.tankcap=+document.getElementById('set-tankcap').value;toast(L('Threshold disimpan. Logika alarm diperbarui sesuai pengaturan Anda.','Threshold saved. Alarm logic updated per your settings.'));}
+function resetCfg(){document.getElementById('set-tmax').value=600;document.getElementById('set-tmin').value=350;document.getElementById('set-pmax').value=2.0;document.getElementById('set-ratemax').value=15;document.getElementById('set-o2max').value=50;document.getElementById('set-condmax').value=60;document.getElementById('set-effmin').value=75;document.getElementById('set-storcap').value=90;document.getElementById('set-blendmin').value=30;document.getElementById('set-tankcap').value=100;saveCfg();toast(L('Threshold direset ke nilai default.','Threshold reset to default values.'));}
+function cs(id,st){const el=document.getElementById(id);if(!el)return;el.classList.remove('cdanger','cwarn','cok');if(st!=='n')el.classList.add(st);}
+function sel(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+
+// IoT LOOP
+setInterval(()=>{
+  tick++;S.batchSec++;
+  let td=(Math.random()-.5)*10;if(tick%9===0)td+=(Math.random()>.5?25:-25);S.tmp=Math.max(300,Math.min(650,S.tmp+td));
+  let pd=(Math.random()-.5)*.08;if(tick%12===0)pd+=(Math.random()>.5?.2:-.2);S.prs=Math.max(0.5,Math.min(2.6,S.prs+pd));
+  let rd=(Math.random()-.5)*.6;S.rate=Math.max(2,Math.min(20,S.rate+rd));
+  let o2d=(Math.random()-.42)*2;if(tick%20===0)o2d+=Math.random()*15;S.o2=Math.max(0,Math.min(80,S.o2+o2d));
+  let ctd=(Math.random()-.55)*3;S.condTmp=Math.max(45,Math.min(200,S.condTmp+ctd));
+  let gfd=(Math.random()-.5)*.5;S.gasFlow=Math.max(1,Math.min(12,S.gasFlow+gfd));
+  let effd=(Math.random()-.5)*1.2;S.eff=Math.max(50,Math.min(96,S.eff+effd));
+  if(tick%3===0){S.oil=+(S.oil+(0.3+Math.random()*0.4)).toFixed(2);S.char=+(S.char+(0.15+Math.random()*0.15)).toFixed(2);S.gas=+(S.gas+(0.12+Math.random()*0.15)).toFixed(2);}
+  S.vol=Math.min(T.tankcap,S.vol+(tick%3===0?0.3+Math.random()*0.3:0));S.pct=Math.round(S.vol/T.tankcap*100);
+
+  const tOk=S.tmp>=T.tmin&&S.tmp<=T.tmax,tCrit=S.tmp>T.tmax||S.tmp<T.tmin-30;
+  const pOk=S.prs<=T.pmax,pCrit=S.prs>T.pmax+0.4;
+  const rOk=S.rate<T.ratemax,rWarn=S.rate>=T.ratemax*.8&&S.rate<T.ratemax;
+  const o2Ok=S.o2<T.o2max,o2Warn=S.o2>=T.o2max*.6&&S.o2<T.o2max,o2D=S.o2>=T.o2max;
+  const effOk=S.eff>=T.effmin,effWarn=S.eff<T.effmin&&S.eff>=T.effmin-10;
+  const storD=S.vol>=T.storcap;
+
+  sel('mv-tmp',S.tmp.toFixed(0));sel('mv-prs',S.prs.toFixed(1));sel('mv-o2',S.o2.toFixed(0));sel('mv-oil',S.oil.toFixed(1));
+  sel('kpi-tmp',S.tmp.toFixed(0)+' °C');sel('kpi-prs',S.prs.toFixed(1)+' bar');sel('kpi-oil',S.oil.toFixed(1)+' L');sel('kpi-cond',S.condTmp.toFixed(0)+' °C');
+  sel('sb-oil',S.oil.toFixed(1)+' L');sel('cy-oil',S.oil.toFixed(1));sel('cy-char',S.char.toFixed(1));sel('cy-gas',S.gas.toFixed(1));
+  sel('bp-oil',S.oil.toFixed(1)+' L');sel('bp-char',S.char.toFixed(1)+' kg');sel('bp-gas',S.gas.toFixed(1)+' m³');
+  const bh=Math.floor(S.batchSec/3600),bm=Math.floor((S.batchSec%3600)/60);const dur=document.getElementById('cy-dur');if(dur)dur.textContent=String(bh).padStart(2,'0')+':'+String(bm).padStart(2,'0');
+
+  function uCard(id,crit,warn,lblId,okT,wT,cT){cs(id,crit?'cdanger':warn?'cwarn':'cok');const el=document.getElementById(lblId);if(el){el.className='mst '+(crit?'bad':warn?'warn':'ok');el.innerHTML=crit?'<i class="fa-solid fa-triangle-exclamation"></i> '+cT:warn?'<i class="fa-solid fa-circle-exclamation"></i> '+wT:'<i class="fa-solid fa-check"></i> '+okT;}}
+  uCard('crd-tmp',tCrit,!tOk,'ms-tmp',L('Rentang 350–600°C','Range 350–600°C'),L('Mendekati batas','Nearing limit'),L('SUHU KRITIS!','CRITICAL TEMP!'));
+  uCard('crd-prs',pCrit,!pOk,'ms-prs',L('Normal 1–2 bar','Normal 1–2 bar'),L('Tekanan naik','Pressure rising'),L('TEKANAN KRITIS!','CRITICAL PRESSURE!'));
+  uCard('crd-o2',o2D,o2Warn,'ms-o2',L('Tersegel, aman','Sealed, safe'),L('Segel melemah','Seal weakening'),L('KEBOCORAN O₂!','O₂ LEAK!'));
+  uCard('crd-oil',false,false,'ms-oil',L('Terkumpul','Collected'),L('Terkumpul','Collected'),L('Terkumpul','Collected'));
+
+  document.getElementById('nd1').className='fc '+(tCrit||pCrit||o2D?'fc-r':!tOk||!pOk||o2Warn?'fc-a':'fc-g');
+  document.getElementById('nd2').className='fc '+(!effOk?'fc-a':'fc-a');
+  document.getElementById('nd3').className='fc '+(storD?'fc-r':S.pct>80?'fc-a':'fc-b');
+
+  const anyD=tCrit||pCrit||o2D||storD,anyW=!tOk||!pOk||o2Warn||effWarn||rWarn;
+  sel('sys-s',anyD?'🚨 '+L('ANOMALI KRITIS','CRITICAL ANOMALY'):anyW?'⚠️ '+L('PERINGATAN AKTIF','WARNING ACTIVE'):'✅ '+L('SISTEM OPTIMAL','SYSTEM OPTIMAL'));
+  sel('sys-d',anyD?L('Intervensi segera diperlukan pada parameter merah!','Immediate intervention needed on red parameters!'):anyW?L('Parameter mendekati batas kritis. Pantau ketat.','Parameters nearing critical limits. Monitor closely.'):L('Semua parameter normal · PYRO-AI beroperasi optimal · ','All parameters normal · PYRO-AI running optimally · ')+S.oil.toFixed(1)+' L bio-oil');
+
+  // Unit 1
+  sel('dg-tv',S.tmp.toFixed(0));sel('dg-pv',S.prs.toFixed(1));sel('dg-nv',S.rate.toFixed(1));sel('dg-char',S.char.toFixed(1));
+  sel('dg-tv2',S.tmp.toFixed(0));sel('dg-pv2',S.prs.toFixed(1));sel('dg-rv2',S.rate.toFixed(1));
+  sel('dg-o2',o2Ok?L('TERSEGEL','SEALED'):L('BOCOR!','LEAKING!'));
+  cs('dg-c-tmp',tCrit?'cdanger':!tOk?'cwarn':'cok');cs('dg-c-prs',pCrit?'cdanger':!pOk?'cwarn':'cok');cs('dg-c-rate',rWarn?'cwarn':'cok');
+  const dtst=document.getElementById('dg-tst');if(dtst){dtst.className='mst '+(tCrit?'bad':!tOk?'warn':'ok');dtst.innerHTML=tCrit?'<i class="fa-solid fa-triangle-exclamation"></i> '+L('KRITIS','CRITICAL'):!tOk?'<i class="fa-solid fa-circle-exclamation"></i> '+L('Peringatan','Warning'):'<i class="fa-solid fa-check"></i> 350–600°C';}
+  const dpst=document.getElementById('dg-pst');if(dpst){dpst.className='mst '+(pCrit?'bad':!pOk?'warn':'ok');dpst.innerHTML=pCrit?'<i class="fa-solid fa-triangle-exclamation"></i> '+L('KRITIS','CRITICAL'):!pOk?'<i class="fa-solid fa-circle-exclamation"></i> '+L('Peringatan','Warning'):'<i class="fa-solid fa-check"></i> 1–2 bar';}
+  const dnst=document.getElementById('dg-nst');if(dnst){dnst.className='mst '+(rWarn?'warn':'ok');dnst.innerHTML=rWarn?'<i class="fa-solid fa-circle-exclamation"></i> '+L('Cepat','Fast'):'<i class="fa-solid fa-check"></i> '+L('Stabil','Stable');}
+  sel('dg-bs',tOk&&pOk&&o2Ok?'✅ '+L('STABIL OPTIMAL','OPTIMAL & STABLE'):tCrit||pCrit||o2D?'🚨 '+L('KRITIS! ANOMALI TERDETEKSI','CRITICAL! ANOMALY DETECTED'):'⚠️ '+L('PERLU PERHATIAN','NEEDS ATTENTION'));
+  sel('dg-bd',tOk&&pOk&&o2Ok?L(`Suhu ${S.tmp.toFixed(0)}°C · Tekanan ${S.prs.toFixed(1)} bar · O₂ ${S.o2.toFixed(0)}ppm · Kondisi ideal`,`Temp ${S.tmp.toFixed(0)}°C · Pressure ${S.prs.toFixed(1)} bar · O₂ ${S.o2.toFixed(0)}ppm · Ideal condition`):(o2D?L(`KEBOCORAN OKSIGEN! O₂ ${S.o2.toFixed(0)} ppm melebihi batas aman`,`OXYGEN LEAK! O₂ ${S.o2.toFixed(0)} ppm exceeds safe limit`):L('Parameter menyimpang dari target optimal','Parameters deviate from optimal target')));
+
+  // Unit 2
+  sel('mv-ct',S.condTmp.toFixed(0));sel('mv-gas',S.gasFlow.toFixed(1));sel('mv-oilc',S.oil.toFixed(1));sel('mv-eff',S.eff.toFixed(0));
+  cs('crd-ct',false,S.condTmp>T.condmax,'ms-ct',L('Mendingin','Cooling'),L('Belum optimal','Not optimal yet'),L('Mendingin','Cooling'));
+  const dn=document.getElementById('dp-n');if(dn){dn.textContent=S.condTmp.toFixed(0);dn.className='dp-n '+(S.condTmp<=T.condmax?'dp-ok':S.condTmp<=T.condmax+30?'dp-warn':'dp-bad');}
+  const db=document.getElementById('dp-b');if(db){db.textContent=S.condTmp<=T.condmax?'✓ '+L('MENDINGIN OPTIMAL','COOLING OPTIMALLY'):S.condTmp<=T.condmax+30?'⚠ '+L('MENDINGIN LAMBAT','COOLING SLOWLY'):'⚠ '+L('PERLU CEK','NEEDS CHECK');db.className='dp-b '+(S.condTmp<=T.condmax?'dpb-ok':S.condTmp<=T.condmax+30?'dpb-warn':'dpb-bad');}
+  const coolPct=Math.min(100,Math.max(0,100-((S.condTmp-45)/(350-45))*100));const cb=document.getElementById('cool-bar');if(cb){cb.style.width=coolPct.toFixed(0)+'%';cb.textContent=coolPct.toFixed(0)+'%';}
+  const oilPct=Math.min(75,55+Math.random()*10);const bo=document.getElementById('bar-oil');if(bo){bo.style.width=oilPct.toFixed(0)+'%';bo.textContent=oilPct.toFixed(0)+'%';}const ol=document.getElementById('oil-lv');if(ol)ol.textContent=oilPct.toFixed(0)+'%';
+  const gasPct=100-oilPct-8;const bg=document.getElementById('bar-syngas');if(bg){bg.style.width=gasPct.toFixed(0)+'%';bg.textContent=gasPct.toFixed(0)+'%';}const gl=document.getElementById('syngas-lv');if(gl)gl.textContent=gasPct.toFixed(0)+'%';
+  const meff=document.getElementById('ms-eff');if(meff){meff.className='mst '+(effOk?'ok':effWarn?'warn':'bad');meff.innerHTML=effOk?'<i class="fa-solid fa-check"></i> '+L('Optimal','Optimal'):effWarn?'<i class="fa-solid fa-circle-exclamation"></i> '+L('Menurun','Declining'):'<i class="fa-solid fa-triangle-exclamation"></i> '+L('Rendah!','Low!');}
+
+  // Unit 3
+  sel('t3-pct',S.pct+'%');sel('t3-pct-mc',S.pct);sel('t3-vol',S.vol.toFixed(1));sel('t3-vol-mc',S.vol.toFixed(1));
+  const remainL=Math.max(0,T.tankcap-S.vol);const daysLeft=(remainL/(S.vol/Math.max(1,S.batchSec/86400+0.5))).toFixed(0);
+  sel('t3-blend',S.vol>=T.blendmin?L('Siap sekarang','Ready now'):'~'+Math.max(1,3-Math.floor(S.vol/15))+L(' hari',' days'));
+  cGauge.data.datasets[0].data=[S.pct,100-S.pct];cGauge.update('none');
+  cs('crd-oil',storD?'cdanger':S.pct>80?'cwarn':'cok');
+
+  // Rolling charts
+  cTmp.data.datasets[0].data.push(+S.tmp.toFixed(0));cTmp.data.datasets[0].data.shift();cTmp.update('none');
+  cOil.data.datasets[0].data.push(+S.oil.toFixed(1));cOil.data.datasets[0].data.shift();cOil.update('none');
+  cScr.data.datasets[0].data.push(+S.condTmp.toFixed(0));cScr.data.datasets[0].data.shift();
+  cScr.data.datasets[1].data.push(+S.gasFlow.toFixed(1));cScr.data.datasets[1].data.shift();cScr.update('none');
+
+  if(tick%8===0){const box=document.getElementById('con'),n=new Date(),l=document.createElement('div');l.className='ll ok';l.innerHTML=`<span class="lt">[${n.toLocaleTimeString('id-ID')}]</span> #${tick} T=${S.tmp.toFixed(0)}°C P=${S.prs.toFixed(1)}bar O2=${S.o2.toFixed(0)}ppm Oil=${S.oil.toFixed(1)}L ✓`;box.insertBefore(l,box.firstChild);while(box.children.length>40)box.removeChild(box.lastChild);conCnt++;const cc=document.getElementById('con-cnt');if(cc)cc.textContent=conCnt+' event';}
+
+  buildSG();if(tick%2===0)addSR();
+
+  // ALARMS
+  if(tCrit)addLog(L('Sensor Suhu · Reaktor','Temp Sensor · Reactor'),L(`Suhu ${S.tmp.toFixed(0)}°C ${S.tmp>T.tmax?'melewati batas maksimum':'terlalu rendah'} (batas ${T.tmin}–${T.tmax}°C)`,`Temp ${S.tmp.toFixed(0)}°C ${S.tmp>T.tmax?'exceeds maximum limit':'too low'} (limit ${T.tmin}–${T.tmax}°C)`),S.tmp>T.tmax?L('ALERT: Suhu melewati batas aman yang Anda tetapkan! Turunkan daya pemanas segera. Risiko kerusakan reaktor & penurunan kualitas bio-oil.','ALERT: Temperature exceeds the safe limit you set! Lower heater power immediately. Risk of reactor damage & reduced bio-oil quality.'):L('ALERT: Suhu di bawah rentang stabil. Tingkatkan daya pemanas untuk menjaga dekomposisi termal optimal.','ALERT: Temperature below stable range. Increase heater power to maintain optimal thermal decomposition.'),'DANGER');
+  else if(!tOk&&tick%3===0)addLog(L('Sensor Suhu · Reaktor','Temp Sensor · Reactor'),L(`Suhu ${S.tmp.toFixed(0)}°C mendekati batas threshold`,`Temp ${S.tmp.toFixed(0)}°C nearing threshold limit`),L('WARNING: Pantau tiap 15 menit. Threshold ini adalah batas yang Anda tetapkan sendiri di Pengaturan.','WARNING: Monitor every 15 minutes. This threshold is the limit you set yourself in Settings.'),'WARNING');
+  if(pCrit)addLog(L('Sensor Tekanan · Reaktor','Pressure Sensor · Reactor'),L(`Tekanan ${S.prs.toFixed(1)} bar melebihi batas ${T.pmax} bar`,`Pressure ${S.prs.toFixed(1)} bar exceeds limit ${T.pmax} bar`),L('ALERT: Tekanan tangki melewati batas keselamatan. Cek katup pelepas tekanan segera.','ALERT: Tank pressure exceeds safety limit. Check the pressure relief valve immediately.'),'DANGER');
+  if(o2D)addLog(L('Sensor Oksigen · Reaktor','Oxygen Sensor · Reactor'),L(`O₂ terdeteksi ${S.o2.toFixed(0)} ppm — MELEBIHI BATAS ${T.o2max} ppm`,`O₂ detected ${S.o2.toFixed(0)} ppm — EXCEEDS LIMIT ${T.o2max} ppm`),L('ALERT KRITIS: Kemungkinan kebocoran segel reaktor! Oksigen dapat memicu pembakaran tak terkendali. Hentikan proses & cek segel.','CRITICAL ALERT: Possible reactor seal leak! Oxygen can trigger uncontrolled combustion. Stop the process & check the seal.'),'DANGER');
+  else if(o2Warn&&tick%5===0)addLog(L('Sensor Oksigen · Reaktor','Oxygen Sensor · Reactor'),L(`O₂ ${S.o2.toFixed(0)} ppm mendekati batas ${T.o2max} ppm`,`O₂ ${S.o2.toFixed(0)} ppm nearing limit ${T.o2max} ppm`),L('WARNING: Cek kerapatan segel reaktor pada kesempatan berikutnya.','WARNING: Check reactor seal tightness at the next opportunity.'),'WARNING');
+  if(storD)addLog(L('Sensor Storage · Unit 3','Storage Sensor · Unit 3'),L(`Volume bio-oil ${S.vol.toFixed(1)} L — MELEBIHI LEVEL ALERT ${T.storcap} L`,`Bio-oil volume ${S.vol.toFixed(1)} L — EXCEEDS ALERT LEVEL ${T.storcap} L`),L('ALERT: Tangki storage hampir penuh! Segera lakukan blending atau siapkan tangki cadangan.','ALERT: Storage tank nearly full! Blend soon or prepare a backup tank.'),'DANGER');
+  if(effWarn&&tick%6===0)addLog(L('Sensor Efisiensi · Kondensor','Efficiency Sensor · Condenser'),L(`Efisiensi kondensasi ${S.eff.toFixed(0)}% di bawah target ${T.effmin}%`,`Condensation efficiency ${S.eff.toFixed(0)}% below target ${T.effmin}%`),L('WARNING: Cek aliran air pendingin kondensor. Efisiensi rendah menurunkan yield bio-oil.','WARNING: Check condenser cooling water flow. Low efficiency reduces bio-oil yield.'),'WARNING');
+},3000);
+
+buildSG();
+applyLang();
+</script>
+</body>
+</html>
